@@ -225,7 +225,8 @@ table.ranking{min-width:0;width:100%}
 @media (max-width:520px){#tabSim .md{display:none}#tabSim .cl .nm{display:none}#tabSim{font-size:12.5px}}
 #tabSim td.n,#tabSim th.n{text-align:right}
 #tabSim tr.z4 td{background:#FBEDED}
-#tabSim tr.g4 td{background:var(--s1)}
+#tabSim tr.g4 td{background:#ECE2F5}
+#tabSim tr.pre td{background:#F6F1FA}   /* pré-Libertadores: roxo mais claro que o da fase de grupos */
 #tabSim th.lib,#tabSim td.lib{border-left:2px solid var(--texto)}
 #tabSim td.n:first-child{font-weight:700;color:var(--texto-2)}
 #tabSim .zero{color:#B5B5B5}
@@ -305,7 +306,7 @@ html.modo-video .abas{display:none}
       <div class="sem-spoiler" id="semSpoiler"><p>A tabela está escondida para não dar spoiler. Simule os jogos à vontade: ela continua sendo calculada e aparece quando você quiser.</p><button class="btn pri" id="btnMostrar" type="button">Mostrar a tabela</button></div>
       <div class="g-cards" id="gCards"></div>
       <div class="tabela-wrap"><table class="ranking" id="tabSim"></table></div>
-      <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró. <b>Lib.</b>: chance de Libertadores · <b>Cai</b>: chance de cair. No celular, E, D, GP e GC ficam ocultos.</p>
+      <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró. <b>Lib.</b>: chance de Libertadores · <b>Cai</b>: chance de cair. Fundo roxo: fase de grupos; roxo mais claro: pré-Libertadores (vagas garantidas pela tabela, no menor G possível). No celular, E, D, GP e GC ficam ocultos.</p>
       <p class="calc" id="calc"></p>
     </section>
   </div>
@@ -593,7 +594,7 @@ const fecha100 = obj => { const ks = Object.keys(obj).filter(k => obj[k] > 0), d
   [...ks.keys()].sort((i, j) => (dec[j] - base[j]) - (dec[i] - base[i])).forEach(i => { if (falta > 0) { base[i]++; falta--; } });
   const r = Object.fromEntries(Object.keys(obj).map(k => [k, "0,0%"])); ks.forEach((k, i) => r[k] = (base[i] / 10).toFixed(1).replace(".", ",") + "%"); return r; };
 /* fase de grupos direto pela tabela: G mínimo do cenário simulado menos 2 (G4 normal; até o 5º com o Palmeiras campeão da Libertadores) */
-const grpDe = T => Math.min(...[6, 7, 8, 9].filter(k => (T[k] || 0) > 0)) - 2;
+const gminDe = T => Math.min(...[6, 7, 8, 9].filter(k => (T[k] || 0) > 0)), grpDe = T => gminDe(T) - 2;
 const okV = () => { const s = el("span", {class: "ok-v", title: "vaga garantida"}); s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return s; };
 function desenhaResultado(R) {
   ULTIMO = R;
@@ -611,7 +612,7 @@ function desenhaResultado(R) {
   const td = (v, k, r, cls) => el("td", {class: "n " + (cls || "")}, el("span", {class: r[k] !== HOJE[r.clube][k] && k === "P" ? "mudou" : ""}, k === "SG" && v > 0 ? "+" + v : v));
   rows.forEach((r, i) => {
     const f = FIM[r.clube], pts = f.ptsMin === f.ptsMax ? String(f.ptsMin) : num1(f.pts);
-    const tr = el("tr", {class: (i >= 16 ? "z4" : i < grpDe(R.tamanho) ? "g4" : "") + (i === 15 ? " corte" : "")},
+    const tr = el("tr", {class: (i >= 16 ? "z4" : i < grpDe(R.tamanho) ? "g4" : i < gminDe(R.tamanho) ? "pre" : "") + (i === 15 ? " corte" : "")},
       el("td", {class: "n"}, i + 1),
       el("td", {}, el("span", {class: "cl", title: r.clube}, escudo(r.clube), el("span", {class: "nm"}, r.clube))),
       td(r.P, "P", r, ""), td(r.J, "J", r), td(r.V, "V", r), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
@@ -732,7 +733,8 @@ async function imagemSim(fmt) {
   y += 14; g.fillStyle = TX; g.fillRect(M, y, W - 2 * M, 3); y += 3;
   rows.forEach((r, i) => {
     const f = FIMc[r.clube], top = y + i * rh;
-    if (i < grpDe(ULTIMO.tamanho)) { g.fillStyle = "#F1EBF6"; g.fillRect(M, top, W - 2 * M, rh); }
+    if (i < grpDe(ULTIMO.tamanho)) { g.fillStyle = "#ECE2F5"; g.fillRect(M, top, W - 2 * M, rh); }
+    else if (i < gminDe(ULTIMO.tamanho)) { g.fillStyle = "#F6F1FA"; g.fillRect(M, top, W - 2 * M, rh); }
     if (i >= 16) { g.fillStyle = "#FBEDED"; g.fillRect(M, top, W - 2 * M, rh); }
     g.fillStyle = "#E3E3E3"; g.fillRect(M, top + rh - 1, W - 2 * M, 1);
     if (i === 15) { g.fillStyle = "#C62828"; g.fillRect(M, top + rh - 2, W - 2 * M, 3); }
