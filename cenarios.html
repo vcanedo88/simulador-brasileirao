@@ -477,7 +477,7 @@ function icones(r) {
   const tb = el("tbody", {});
   for (const r of DADOS.tabela || []) {
     const z = DADOS.z4.find(x => x.clube === r.clube), l = DADOS.lib.find(x => x.clube === r.clube);
-    const zona = r.pos <= 4 ? "g4" : r.pos <= 6 ? "g6" : r.pos >= 17 ? "z4" : "";
+    const zona = r.pos <= (DADOS.grp || 4) ? "g4" : r.pos <= (DADOS.gmin || 6) ? "g6" : r.pos >= 17 ? "z4" : "";   // faixas pelo tamanho do G (28/11: grupos até o 5º, pré até o 7º)
     const tr = el("tr", {class: [zona, z || l ? "clic" : "", r.rebaixado ? "reb" : ""].join(" ").trim()},
       el("td", {class: "pos"}, r.pos + "º"), el("td", {class: "cl"}, escudo(r.clube), el("span", {class: "nm"}, r.clube), ...icones(r)),
       el("td", {class: "p"}, r.P), el("td", {}, r.J), el("td", {}, r.V), el("td", {}, (r.SG > 0 ? "+" : "") + r.SG), el("td", {}, r.GP));

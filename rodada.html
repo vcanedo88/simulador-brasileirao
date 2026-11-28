@@ -309,7 +309,7 @@ const SVG_CAIU = '<svg viewBox="0 0 24 24" width="15" height="15"><circle cx="12
   const tb = el("tbody", {});
   for (const r of DADOS.tabela || []) {
     const alvo = DADOS.z4.some(x => x.clube === r.clube) ? "z4-" + r.clube : DADOS.lib.some(x => x.clube === r.clube) ? "lib-" + r.clube : null;
-    const zona = r.pos <= 4 ? "g4" : r.pos <= 6 ? "g6" : r.pos >= 17 ? "z4" : "";
+    const zona = r.pos <= (DADOS.grp || 4) ? "g4" : r.pos <= (DADOS.gmin || 6) ? "g6" : r.pos >= 17 ? "z4" : "";   // faixas pelo tamanho do G (28/11: grupos até o 5º, pré até o 7º)
     const ic = [];
     if (r.campeao) ic.push(ico(SVG_TROFEU, "trofeu", "Campeão brasileiro (já garantido)"));
     if (r.lib) ic.push(ico(SVG_OK, r.grupos ? "lib" : "lib pre", r.grupos ? "Já está na fase de grupos da Libertadores" : "Já está na Libertadores"));

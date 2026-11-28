@@ -592,6 +592,8 @@ const fecha100 = obj => { const ks = Object.keys(obj).filter(k => obj[k] > 0), d
   let falta = Math.round(ks.reduce((a, k) => a + obj[k], 0) * 10) - base.reduce((a, b) => a + b, 0);
   [...ks.keys()].sort((i, j) => (dec[j] - base[j]) - (dec[i] - base[i])).forEach(i => { if (falta > 0) { base[i]++; falta--; } });
   const r = Object.fromEntries(Object.keys(obj).map(k => [k, "0,0%"])); ks.forEach((k, i) => r[k] = (base[i] / 10).toFixed(1).replace(".", ",") + "%"); return r; };
+/* fase de grupos direto pela tabela: G mínimo do cenário simulado menos 2 (G4 normal; até o 5º com o Palmeiras campeão da Libertadores) */
+const grpDe = T => Math.min(...[6, 7, 8, 9].filter(k => (T[k] || 0) > 0)) - 2;
 const okV = () => { const s = el("span", {class: "ok-v", title: "vaga garantida"}); s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return s; };
 function desenhaResultado(R) {
   ULTIMO = R;
@@ -609,7 +611,7 @@ function desenhaResultado(R) {
   const td = (v, k, r, cls) => el("td", {class: "n " + (cls || "")}, el("span", {class: r[k] !== HOJE[r.clube][k] && k === "P" ? "mudou" : ""}, k === "SG" && v > 0 ? "+" + v : v));
   rows.forEach((r, i) => {
     const f = FIM[r.clube], pts = f.ptsMin === f.ptsMax ? String(f.ptsMin) : num1(f.pts);
-    const tr = el("tr", {class: (i >= 16 ? "z4" : i < 4 ? "g4" : "") + (i === 15 ? " corte" : "")},
+    const tr = el("tr", {class: (i >= 16 ? "z4" : i < grpDe(R.tamanho) ? "g4" : "") + (i === 15 ? " corte" : "")},
       el("td", {class: "n"}, i + 1),
       el("td", {}, el("span", {class: "cl", title: r.clube}, escudo(r.clube), el("span", {class: "nm"}, r.clube))),
       td(r.P, "P", r, ""), td(r.J, "J", r), td(r.V, "V", r), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
@@ -730,7 +732,7 @@ async function imagemSim(fmt) {
   y += 14; g.fillStyle = TX; g.fillRect(M, y, W - 2 * M, 3); y += 3;
   rows.forEach((r, i) => {
     const f = FIMc[r.clube], top = y + i * rh;
-    if (i < 4) { g.fillStyle = "#F1EBF6"; g.fillRect(M, top, W - 2 * M, rh); }
+    if (i < grpDe(ULTIMO.tamanho)) { g.fillStyle = "#F1EBF6"; g.fillRect(M, top, W - 2 * M, rh); }
     if (i >= 16) { g.fillStyle = "#FBEDED"; g.fillRect(M, top, W - 2 * M, rh); }
     g.fillStyle = "#E3E3E3"; g.fillRect(M, top + rh - 1, W - 2 * M, 1);
     if (i === 15) { g.fillStyle = "#C62828"; g.fillRect(M, top + rh - 2, W - 2 * M, 3); }

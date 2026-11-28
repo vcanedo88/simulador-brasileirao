@@ -385,7 +385,7 @@ html.modo-video .abas{display:none}
     <p class="h2sub">Título de quem já está classificado e vaga de rebaixado passam para a tabela. <span id="premTxt">Os três jogos que mudam a conta, e o G em cada combinação.</span></p>
     <div class="prem" id="premissas"></div>
     <div class="cen" id="cenarios" style="margin-top:18px"></div>
-    <div class="leg"><span><i class="g6"></i>G6</span><span><i class="g7"></i>G7</span><span><i class="g8"></i>G8</span><span class="lg9"><i class="g9"></i>G9</span></div>
+    <div class="leg" id="legG"><span data-g="6"><i class="g6"></i>G6</span><span data-g="7"><i class="g7"></i>G7</span><span data-g="8"><i class="g8"></i>G8</span><span class="lg9" data-g="9"><i class="g9"></i>G9</span></div>
     <p class="grupos-l" id="gruposPos"></p>
     <p class="nota">A final da Copa do Brasil não muda o G: o Palmeiras já está no G4 e o Grêmio vai como campeão ou vice. Se o Grêmio cair, a vaga volta à tabela.</p>
   </section>
@@ -533,6 +533,7 @@ const GS = ["6", "7", "8", "9"].filter(g => (T[g] || 0) > 0 || (g === "9" && DAD
 const GMN = +GS[0], GRP = GMN - 2;   // menor G possível e fase de grupos direto (28/11: Palmeiras campeão → G7 e 5º nos grupos)
 document.querySelectorAll(".gMinT").forEach(e => e.textContent = "G" + GS[0]);
 document.querySelectorAll(".gGrpT").forEach(e => e.textContent = GRP + "º");
+document.querySelectorAll("#legG [data-g]").forEach(e => { if (!GS.includes(e.dataset.g)) e.remove(); });   // legenda só com os tamanhos de G ainda possíveis
 document.getElementById("hG").textContent = GS.map(g => "G" + g).join(", ").replace(/, (G\d)$/, " ou $1");
 document.querySelectorAll(".gMaxT").forEach(e => e.textContent = "G" + GMX);
 document.getElementById("gLista").textContent = GS.join(", ").replace(/, (\d)$/, " ou $1");
@@ -721,7 +722,7 @@ tabela("tabPrecisa", PREC, [
 /* exemplo do índice: o jogo escolhido para o passo a passo, pela ótica do clube escolhido; quando ele for disputado,
    passa para o próximo jogo do clube com a chance de Libertadores mais em aberto (mais perto de 50%) */
 (function () {
-  const ESCOLHIDO = ["Vasco", "Bragantino"];   // Bragantino x Vasco, 36ª rodada, pela ótica do Vasco (pedido do Victor em 19/11)
+  const ESCOLHIDO = ["Atlético-MG", "Vasco"];   // Atlético-MG x Vasco, 37ª rodada, pela ótica do Galo (pedido do Victor em 28/11)
   const JI = DADOS.jogos_indice, IND = Object.fromEntries(DADOS.indice.map(r => [r.clube, r]));
   let j = JI.find(x => x.clube === ESCOLHIDO[0] && x.adversario === ESCOLHIDO[1] && !x.resultado), CL = ESCOLHIDO[0];
   if (!j) { CL = [...DADOS.indice].sort((a, b) => Math.abs(a.lib - 50) - Math.abs(b.lib - 50))[0].clube;
