@@ -553,7 +553,7 @@ document.getElementById("kpis").replaceChildren(...GS.map(g => el("div", {class:
     const GR0 = DADOS.tabela.find(r => r.clube === "Grêmio" && !r.rebaixado && r.lib > 0);   // o Grêmio conta entre os times (decisão do Victor, 26/11)
     const nGar = TB.filter(r => gar(r, "l")).length, n = TB.filter(r => !gar(r, "l")).length + (GR0 ? 1 : 0), vMax = +GMX - nGar, vMin = 6 - nGar;   // título: quem briga e quantas vagas sobram pela tabela
     const cap = t => t[0].toUpperCase() + t.slice(1);
-    if (n && vMax > 0) document.getElementById("titLib").textContent = `${cap(EXTM[n] || String(n))} times para ${vMin < vMax ? "até " : ""}${EXT[vMax] || vMax} ${vMax === 1 ? "vaga" : "vagas"}`; }
+    if (n && vMax > 0) document.getElementById("titLib").textContent = `${n} times para ${vMin < vMax ? "até " : ""}${vMax} ${vMax === 1 ? "vaga" : "vagas"}`; }   // numeral (Victor, 29/11)
   const GR = DADOS.tabela.find(r => r.clube === "Grêmio" && !r.rebaixado && r.lib > 0);   // o Grêmio vai no fim, pela Copa do Brasil
   tabela("tabLib", GR ? [...TB, GR] : TB, [
     {rot: "#", val: r => r.pos, n: true, cls: () => "pos"},

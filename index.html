@@ -510,7 +510,7 @@ document.getElementById("kpis").replaceChildren(...AMEACA4.map((c, i) => {
 { const TB = DADOS.tabela.filter(r => r.rebaixado || (r.pode_cair && r.cai > 0));
   { const EXT = ["zero", "uma", "duas", "três", "quatro"], EXTM = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
     const n = TB.filter(r => !r.rebaixado).length, cap = t => t[0].toUpperCase() + t.slice(1);   // título com as vagas que sobram e quem disputa
-    if (VAGAS > 0 && n > VAGAS) document.getElementById("titTab").textContent = `${cap(EXT[VAGAS] || String(VAGAS))} ${VAGAS === 1 ? "vaga" : "vagas"} para ${EXTM[n] || n} times`; }
+    if (VAGAS > 0 && n > VAGAS) document.getElementById("titTab").textContent = `${n} times para ${VAGAS} ${VAGAS === 1 ? "vaga" : "vagas"}`; }   // numeral (Victor, 29/11)
   const sinal = v => v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0";
   document.getElementById("mTabela").textContent = TB.length + " clubes, do " + TB[0].pos + "º ao 20º.";
   tabela("tabAmeaca", TB, [
