@@ -623,7 +623,7 @@ function notaDesempate(L) {   // quem ficou à frente por critério além dos go
       : (AM[a.clube] || 0) !== (AM[b.clube] || 0) ? `menos cartões amarelos (${AM[a.clube] || 0} a ${AM[b.clube] || 0})` : "sorteio (aqui, a ordem alfabética só para mostrar)";
     fr.push(`${a.clube} fica à frente de ${b.clube} por ${por}`);
   }
-  return fr.length ? "Empatados em pontos, vitórias, saldo e gols pró: " + fr.join("; ") + `. Cartões da temporada (${DE.fonte_cartoes || "FotMob"}); nesta tabela, os dos jogos que faltam não entram (nas chances, entram sorteados pela média de cada clube).` : "";
+  return fr.length ? "Empatados em pontos, vitórias, saldo e gols pró: " + fr.join("; ") + `. Cartões da temporada, só de jogadores (${DE.fonte_cartoes || "FotMob"}; o regulamento não diz se entram os da comissão técnica); nesta tabela, os dos jogos que faltam não entram (nas chances, entram sorteados pela média de cada clube).` : "";
 }
 function ordenaOficial(L) {
   const DE = DADOS.desempate || {}, VE = DE.vermelhos || {}, AM = DE.amarelos || {};
