@@ -214,7 +214,9 @@ table.ranking{min-width:0;width:100%}
 #tabSim .mudou-n{font-weight:400;color:var(--texto)}
 #tabSim .dlt{display:inline-block;margin-left:3px;min-width:24px;text-align:left}
 #tabSim td.lc{white-space:nowrap}
-#tabSim td.pt{white-space:nowrap;color:var(--texto-2);font-size:13px}#tabSim th.pt{white-space:normal;line-height:1.1;max-width:62px}
+#tabSim td.pt{white-space:nowrap;font-weight:700;font-size:13px}#tabSim th.pt{white-space:normal;line-height:1.1;max-width:62px}
+#tabSim th.lib,#tabSim td.lib,#tabSim th.sula,#tabSim td.sula,#tabSim th.cai,#tabSim td.cai,#tabSim th.pt,#tabSim td.pt{text-align:center!important}   /* números centralizados (29/11) */
+#tabSim .forte-v{font-weight:700;color:#2E7D32}#tabSim td.sula{white-space:nowrap}
 @media (max-width:520px){#tabSim td.pt{font-size:11.5px;padding-left:4px}}
 #tabSim th.lc{padding-right:30px}
 #tabSim td.lib,#tabSim th.lib{text-align:center!important;padding-left:28px;padding-right:28px;white-space:nowrap}
@@ -225,6 +227,7 @@ table.ranking{min-width:0;width:100%}
 #tabSim .pts-f{white-space:nowrap}
 #tabSim td.cai,#tabSim th.cai{padding-left:10px}
 @media (max-width:1150px){#tabSim .gpgc{display:none}}
+@media (max-width:420px){#tabSim .jv{display:none}}   /* com Sula e Pode terminar, J e V saem no celular (29/11) */
 @media (max-width:520px){#tabSim .md{display:none}#tabSim .cl .nm{display:none}#tabSim{font-size:12.5px}}
 #tabSim td.n,#tabSim th.n{text-align:right}
 #tabSim tr.z4 td{background:#FBEDED}
@@ -309,7 +312,7 @@ html.modo-video .abas{display:none}
       <div class="sem-spoiler" id="semSpoiler"><p>A tabela está escondida para não dar spoiler. Simule os jogos à vontade: ela continua sendo calculada e aparece quando você quiser.</p><button class="btn pri" id="btnMostrar" type="button">Mostrar a tabela</button></div>
       <div class="g-cards" id="gCards"></div>
       <div class="tabela-wrap"><table class="ranking" id="tabSim"></table></div>
-      <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró. <b>Lib.</b>: chance de Libertadores · <b>Cai</b>: chance de cair. <b>Pode terminar</b>: do melhor ao pior lugar ainda possível pela matemática, com os jogos que você fixou (empate em pontos e vitórias conta para os dois lados; com ~, a faixa vista nos cenários simulados, quando a conta exata fica pesada demais para o navegador). Fundo roxo: fase de grupos; roxo mais claro: pré-Libertadores (vagas garantidas pela tabela, no menor G possível). No celular, E, D, GP e GC ficam ocultos.</p>
+      <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró. <b>Lib.</b>: chance de Libertadores · <b>Sula</b>: chance de Sul-Americana (os 6 seguintes depois da Libertadores, sem rebaixados) · <b>Cai</b>: chance de cair. <b>Pode terminar</b>: do melhor ao pior lugar ainda possível pela matemática, com os jogos que você fixou (empate em pontos e vitórias conta para os dois lados; com ~, a faixa vista nos cenários simulados, quando a conta exata fica pesada demais para o navegador). Fundo roxo: fase de grupos; roxo mais claro: pré-Libertadores (vagas garantidas pela tabela, no menor G possível). No celular, J, V, E, D, GP e GC ficam ocultos.</p>
       <p class="calc" id="calc"></p>
     </section>
   </div>
@@ -349,7 +352,7 @@ function simula(D, escolhas, finais, N, seed) {
     return {i: ix[j.mandante], k: ix[j.visitante], a: j.pm / s, b: (j.pm + j.pe) / s, fixo, marg};
   });
   const F = D.finais, iPal = ix["Palmeiras"], iGal = ix["Atlético-MG"], iGre = ix["Grêmio"];
-  const cai = new Float64Array(K), lg = new Float64Array(K), lp = new Float64Array(K), posS = new Float64Array(K), ptsS = new Float64Array(K);
+  const sula = new Float64Array(K), cai = new Float64Array(K), lg = new Float64Array(K), lp = new Float64Array(K), posS = new Float64Array(K), ptsS = new Float64Array(K);
   const ptsMin = new Array(K).fill(1e9), ptsMax = new Array(K).fill(-1e9), posDist = Array.from({length: K}, () => new Float64Array(K));
   const gs = {}, P = new Float64Array(K), V = new Float64Array(K), SG = new Float64Array(K), chave = new Float64Array(K), pos = new Int32Array(K);
   const ordem = [...Array(K).keys()];
@@ -383,6 +386,7 @@ function simula(D, escolhas, finais, N, seed) {
     let ult = 0;
     pool.forEach((f, n) => { gar.set(fila[n], f); ult = Math.max(ult, pos[fila[n]]); });
     gs[ult + 1] = (gs[ult + 1] || 0) + 1;
+    for (let n = pool.length; n < pool.length + 6 && n < fila.length; n++) sula[fila[n]]++;   // Sul-Americana: os 6 seguintes, sem quem já tem Libertadores e sem rebaixados (29/11)
     for (let k = 0; k < K; k++) {
       if (pos[k] >= 16) cai[k]++;
       const f = gar.get(k); if (f === "G") lg[k]++; else if (f === "P") lp[k]++;
@@ -392,7 +396,7 @@ function simula(D, escolhas, finais, N, seed) {
   }
   const pct = x => 100 * x / N;
   return {
-    clubes: clubes.map((c, k) => ({clube: c, cai: pct(cai[k]), grupos: pct(lg[k]), pre: pct(lp[k]), lib: pct(lg[k] + lp[k]),
+    clubes: clubes.map((c, k) => ({clube: c, sula: pct(sula[k]), cai: pct(cai[k]), grupos: pct(lg[k]), pre: pct(lp[k]), lib: pct(lg[k] + lp[k]),
       pos: posS[k] / N, pts: ptsS[k] / N, ptsMin: ptsMin[k], ptsMax: ptsMax[k],
       posModa: posDist[k].indexOf(Math.max(...posDist[k])) + 1, posMin: posDist[k].findIndex(x => x > 0) + 1,
       posMax: K - [...posDist[k]].reverse().findIndex(x => x > 0)})),
@@ -644,8 +648,8 @@ function desenhaResultado(R) {
   const rows = tabelaCarregada(), FX = faixaPos(rows, R);
   const tab = document.getElementById("tabSim");
   const th = (t, cls, title) => el("th", {class: cls || "", title: title || ""}, t);
-  const cab = el("thead", {}, el("tr", {}, th("#", "n"), th("Clube"), th("P", "n"), th("J", "n"), th("V", "n"), th("E", "n md"), th("D", "n md"),
-    th("GP", "n gpgc md"), th("GC", "n gpgc md"), th("SG", "n sg"), th("Lib.", "lib"), th("Cai", "n lc cai"), th("Pode terminar", "n pt", "posições que ainda são possíveis pela matemática")));
+  const cab = el("thead", {}, el("tr", {}, th("#", "n"), th("Clube"), th("P", "n"), th("J", "n jv"), th("V", "n jv"), th("E", "n md"), th("D", "n md"),
+    th("GP", "n gpgc md"), th("GC", "n gpgc md"), th("SG", "n sg"), th("Lib.", "lib"), th("Sula", "sula", "chance de Sul-Americana"), th("Cai", "lc cai"), th("Pode terminar", "pt", "posições que ainda são possíveis pela matemática")));
   const corpo = el("tbody");
   const td = (v, k, r, cls) => el("td", {class: "n " + (cls || "")}, el("span", {class: r[k] !== HOJE[r.clube][k] && k === "P" ? "mudou" : ""}, k === "SG" && v > 0 ? "+" + v : v));
   rows.forEach((r, i) => {
@@ -653,11 +657,12 @@ function desenhaResultado(R) {
     const tr = el("tr", {class: (i >= 16 ? "z4" : i < grpDe(R.tamanho) ? "g4" : i < gminDe(R.tamanho) ? "pre" : "") + (i === 15 ? " corte" : "")},
       el("td", {class: "n"}, i + 1),
       el("td", {}, el("span", {class: "cl", title: r.clube}, escudo(r.clube), el("span", {class: "nm"}, r.clube))),
-      td(r.P, "P", r, ""), td(r.J, "J", r), td(r.V, "V", r), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
+      td(r.P, "P", r, ""), td(r.J, "J", r, "jv"), td(r.V, "V", r, "jv"), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
       td(r.GP, "GP", r, "gpgc md"), td(r.GC, "GC", r, "gpgc md"), td(r.SG, "SG", r, "sg"),
       el("td", {class: "lib"}, el("span", {class: "num-c"}, f.lib >= 100 ? okV() : f.lib <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: "forte"}, pc(f.lib)), delta(f.lib, REF[r.clube].lib))),
-      el("td", {class: "n lc cai"}, f.cai >= 100 && caiuCerto(r, rows) ? el("span", {class: "caiu"}, "caiu") : f.cai <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: f.cai >= 50 ? "caiu" : "", style: "font-weight:700"}, f.cai >= 100 ? ">99%" : pc(f.cai)), delta(f.cai, REF[r.clube].cai, true) || el("span", {class: "dlt"})),
-      el("td", {class: "n pt"}, (FX[r.clube].aprox ? "~" : "") + (FX[r.clube].a === FX[r.clube].b ? FX[r.clube].a + "º" : FX[r.clube].a + "º–" + FX[r.clube].b + "º")));
+      el("td", {class: "sula"}, f.sula <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: "forte-v"}, pc(f.sula))),
+      el("td", {class: "lc cai"}, f.cai >= 100 && caiuCerto(r, rows) ? el("span", {class: "caiu"}, "caiu") : f.cai <= 0 ? el("span", {class: "zero"}, "–") : el("span", {style: "font-weight:700"}, f.cai >= 100 ? ">99%" : pc(f.cai)), delta(f.cai, REF[r.clube].cai, true) || el("span", {class: "dlt"})),   // vermelho só para quem já caiu (Victor, 29/11)
+      el("td", {class: "pt"}, (FX[r.clube].aprox ? "~" : "") + (FX[r.clube].a === FX[r.clube].b ? FX[r.clube].a + "º" : FX[r.clube].a + "º–" + FX[r.clube].b + "º")));
     corpo.append(tr);
   });
   tab.replaceChildren(cab, corpo);
@@ -788,7 +793,7 @@ async function imagemSim(fmt) {
     else { g.fillStyle = f.lib <= 0 ? "#B5B5B5" : ROXO; g.font = F(700, fs); g.fillText(f.lib <= 0 ? "–" : pc(f.lib), cols.Lib, cy); }
     // Cai
     const caiu = f.cai >= 100 && caiuCerto(r, rows);
-    g.fillStyle = caiu || f.cai >= 50 ? "#C62828" : f.cai <= 0 ? "#B5B5B5" : TX; g.font = F(700, fs);
+    g.fillStyle = caiu ? "#C62828" : f.cai <= 0 ? "#B5B5B5" : TX; g.font = F(700, fs);   // vermelho só para quem já caiu
     g.fillText(caiu ? "caiu" : f.cai <= 0 ? "–" : f.cai >= 100 ? ">99%" : pc(f.cai), cols.Cai, cy);
     g.textAlign = "left"; g.textBaseline = "alphabetic";
   });

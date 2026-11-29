@@ -276,7 +276,7 @@ document.getElementById("mFaixa").textContent = gs.map(g => `com G${g}, do ${g +
     {rot: "Lib.", cel: r => r.lib > 0 ? pcI(r.lib, inteiros(r).lib) : el("span", {class: "cinza"}, "–"), n: 1},
     {rot: "Sula", cel: r => r.sula_garantida ? certo("Sul-Americana garantida") : r.sula_impossivel || r.sula <= 0 ? el("span", {class: "cinza"}, "–") : celSula(r.sula, pcI(r.sula, inteiros(r).sula)), n: 1},
     {rot: "Sem copa", cel: r => r.nada > 0 ? pcI(r.nada, inteiros(r).nada) : el("span", {class: "cinza"}, "–"), n: 1},
-    {rot: "Cai", cel: r => r.cai > 0 ? el("span", {style: r.cai >= 50 ? "color:#C62828;font-weight:700" : ""}, pcI(r.cai, inteiros(r).cai)) : el("span", {class: "cinza"}, "–"), n: 1},
+    {rot: "Cai", cel: r => r.cai > 0 ? el("span", {style: r.cai >= 50 ? "font-weight:700" : ""}, pcI(r.cai, inteiros(r).cai)) : el("span", {class: "cinza"}, "–"), n: 1},
   ];
   const tr = el("tr"); cols.forEach(c => tr.append(el("th", {class: (c.n ? "n " : "") + (c.so || "")}, c.rot)));
   const tb = el("tbody");
