@@ -231,6 +231,7 @@ html.modo-video .abas{display:none}
     <h2>Os jogos da rodada</h2>
     <p class="h2sub">Chances do modelo do canal (vitória do mandante, empate, vitória do visitante) e quem depende de cada jogo para decidir alguma coisa já nesta rodada.</p>
     <table class="jogos" id="tabJogos"></table>
+    <section class="ult-res" id="ultRes" aria-label="Últimos resultados"></section>
     <details class="tabcl-box" open><summary>Classificação</summary><table class="tabcl" id="tabCl"></table>
       <p class="legenda"><i class="zz g4"></i>fase de grupos <i class="zz g6"></i>pré-Libertadores <i class="zz z4"></i>rebaixamento · <span class="ico trofeu" aria-hidden="true"></span>campeão <span class="ico lib" aria-hidden="true"></span>já na Libertadores <span class="ico caiu" aria-hidden="true"></span>já rebaixado · desempate: vitórias, saldo, gols pró, confronto direto (só entre dois), cartões vermelhos e amarelos. Clique num clube da briga para ir ao que pode acontecer com ele.</p></details>
   </section>
@@ -408,5 +409,43 @@ function cab(b, grande, simb) {
   box.append(el("p", {class: "legenda"}, `Vaga garantida: até o ${DADOS.gmin || 6}º, vale para qualquer tamanho de G. Fica fora: nem com o maior G possível (G${DADOS.gmax}). Fase de grupos: direto pela tabela até o ${DADOS.grp || 4}º${(DADOS.gmin || 6) >= 7 ? " (o Palmeiras, campeão da Libertadores, abriu a vaga do 5º)" : ""}, sem contar vaga extra que ainda pode abrir${DADOS.gmax > (DADOS.gmin || 6) ? " (Grêmio rebaixado põe mais um)" : ""}. Em cada condição, C ou F: o clube joga em casa ou fora; ao lado, a chance de ela acontecer.`));
 }
 </script>
+<!-- bloco "Últimos resultados" (painel/resultados.py injeta aqui os dados) -->
+<style>
+.ult-res{margin:18px 0 4px;max-width:620px}
+.ult-res:empty{display:none}
+.ult-res h3{font-size:15px;margin:0 0 2px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--texto)}
+.ult-res .ur-sub{font-size:12.5px;color:var(--texto-2);margin:0 0 8px}
+.ult-res .ur-dia{font-size:12px;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.ult-res .ur-j{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:14px}
+.ult-res .ur-c{display:flex;align-items:center;gap:6px;min-width:0}
+.ult-res .ur-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ult-res .ur-m{justify-content:flex-end;text-align:right}
+.ult-res .ur-c img{width:18px;height:18px;object-fit:contain;flex:none}
+.ult-res .ur-c.foco span{font-weight:700}
+.ult-res .ur-c.outro span{color:var(--texto-2)}
+.ult-res .ur-p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 8px;border-radius:4px;background:var(--fundo-sutil)}
+.ult-res .ur-at{font-size:11px;color:var(--texto-2);grid-column:1/-1;text-align:center;margin-top:-3px}
+</style>
+<script>
+const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Vitória", "visitante": "Santos", "gm": 2, "gv": 3, "atrasado": false}, {"rodada": 37, "data": "28/11", "dia": "sáb", "mandante": "Botafogo", "visitante": "Bahia", "gm": 1, "gv": 2, "atrasado": false}], "destaque": ["Athletico-PR", "Atlético-MG", "Bahia", "Botafogo", "Bragantino", "Corinthians", "Grêmio", "Internacional", "Mirassol", "Santos", "Vasco"], "titulo": null};
+(function () {
+  const alvo = document.getElementById("ultRes"); if (!alvo || !ULT_RES.jogos.length) return;
+  const D = ULT_RES, foco = new Set(D.destaque), todos = !D.destaque.length;
+  const mk = (t, a, ...f) => { const e = document.createElement(t); for (const k in a || {}) e.setAttribute(k, a[k]); e.append(...f); return e; };
+  const esc = c => (typeof ESCUDOS !== "undefined" && ESCUDOS[c]) ? mk("img", {src: ESCUDOS[c], alt: ""}) : "";
+  const lado = (c, m) => mk("div", {class: "ur-c " + (m ? "ur-m " : "") + (todos || foco.has(c) ? "foco" : "outro")}, ...(m ? [mk("span", {}, c), esc(c)] : [esc(c), mk("span", {}, c)]));
+  alvo.append(mk("h3", {}, D.titulo || `Últimos resultados · ${D.rodada}ª rodada`),
+    mk("p", {class: "ur-sub"}, todos ? "Jogos já disputados da rodada, do mais recente ao mais antigo."
+      : "Jogos já disputados da rodada com clubes desta aba (em negrito), do mais recente ao mais antigo."));
+  let dia = "";
+  for (const j of D.jogos) {
+    if (j.data !== dia) { dia = j.data; alvo.append(mk("div", {class: "ur-dia"}, `${j.dia} ${j.data}`)); }
+    const linha = mk("div", {class: "ur-j"}, lado(j.mandante, true), mk("span", {class: "ur-p"}, `${j.gm} x ${j.gv}`), lado(j.visitante, false));
+    if (j.atrasado) linha.append(mk("span", {class: "ur-at"}, `${j.rodada}ª rodada, jogo atrasado`));
+    alvo.append(linha);
+  }
+})();
+</script>
+
 </body>
 </html>

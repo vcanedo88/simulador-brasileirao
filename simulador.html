@@ -311,6 +311,7 @@ html.modo-video .abas{display:none}
       <p class="h2sub" style="margin:0">A tabela soma os resultados que você escolhe; as chances saem de <span id="mN"></span> cenários (ao lado, a diferença para o painel, quando passa de 1 ponto).</p>
       <div class="sem-spoiler" id="semSpoiler"><p>A tabela está escondida para não dar spoiler. Simule os jogos à vontade: ela continua sendo calculada e aparece quando você quiser.</p><button class="btn pri" id="btnMostrar" type="button">Mostrar a tabela</button></div>
       <div class="g-cards" id="gCards"></div>
+      <section class="ult-res" id="ultRes" aria-label="Últimos resultados"></section>
       <div class="tabela-wrap"><table class="ranking" id="tabSim"></table></div>
       <p class="nota" id="notaDes" style="margin-top:6px;font-weight:600"></p>
       <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró, confronto direto (só entre dois clubes), menos cartões vermelhos, menos cartões amarelos e sorteio. <b>Lib.</b>: chance de Libertadores · <b>Sula</b>: chance de Sul-Americana (os 6 seguintes depois da Libertadores, sem rebaixados) · <b>Cai</b>: chance de cair. <b>Pode terminar</b>: do melhor ao pior lugar ainda possível pela matemática, com os jogos que você fixou (empate em pontos e vitórias conta para os dois lados; com ~, a faixa vista nos cenários simulados, quando a conta exata fica pesada demais para o navegador). Fundo roxo: fase de grupos; roxo mais claro: pré-Libertadores (vagas garantidas pela tabela, no menor G possível). No celular, J, V, E, D, GP e GC ficam ocultos.</p>
@@ -877,5 +878,43 @@ async function imagemSim(fmt) {
 document.getElementById("btnStory").onclick = () => imagemSim("story");
 document.getElementById("btnFeed").onclick = () => imagemSim("feed");
 </script>
+<!-- bloco "Últimos resultados" (painel/resultados.py injeta aqui os dados) -->
+<style>
+.ult-res{margin:18px 0 4px;max-width:620px}
+.ult-res:empty{display:none}
+.ult-res h3{font-size:15px;margin:0 0 2px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--texto)}
+.ult-res .ur-sub{font-size:12.5px;color:var(--texto-2);margin:0 0 8px}
+.ult-res .ur-dia{font-size:12px;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
+.ult-res .ur-j{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:14px}
+.ult-res .ur-c{display:flex;align-items:center;gap:6px;min-width:0}
+.ult-res .ur-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ult-res .ur-m{justify-content:flex-end;text-align:right}
+.ult-res .ur-c img{width:18px;height:18px;object-fit:contain;flex:none}
+.ult-res .ur-c.foco span{font-weight:700}
+.ult-res .ur-c.outro span{color:var(--texto-2)}
+.ult-res .ur-p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 8px;border-radius:4px;background:var(--fundo-sutil)}
+.ult-res .ur-at{font-size:11px;color:var(--texto-2);grid-column:1/-1;text-align:center;margin-top:-3px}
+</style>
+<script>
+const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Coritiba", "visitante": "Flamengo", "gm": 2, "gv": 2, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Vitória", "visitante": "Santos", "gm": 2, "gv": 3, "atrasado": false}, {"rodada": 37, "data": "28/11", "dia": "sáb", "mandante": "Botafogo", "visitante": "Bahia", "gm": 1, "gv": 2, "atrasado": false}, {"rodada": 37, "data": "27/11", "dia": "sex", "mandante": "Fluminense", "visitante": "Cruzeiro", "gm": 0, "gv": 1, "atrasado": false}, {"rodada": 37, "data": "26/11", "dia": "qui", "mandante": "São Paulo", "visitante": "Remo", "gm": 3, "gv": 1, "atrasado": false}, {"rodada": 37, "data": "24/11", "dia": "ter", "mandante": "Chapecoense", "visitante": "Palmeiras", "gm": 3, "gv": 0, "atrasado": false}], "destaque": [], "titulo": null};
+(function () {
+  const alvo = document.getElementById("ultRes"); if (!alvo || !ULT_RES.jogos.length) return;
+  const D = ULT_RES, foco = new Set(D.destaque), todos = !D.destaque.length;
+  const mk = (t, a, ...f) => { const e = document.createElement(t); for (const k in a || {}) e.setAttribute(k, a[k]); e.append(...f); return e; };
+  const esc = c => (typeof ESCUDOS !== "undefined" && ESCUDOS[c]) ? mk("img", {src: ESCUDOS[c], alt: ""}) : "";
+  const lado = (c, m) => mk("div", {class: "ur-c " + (m ? "ur-m " : "") + (todos || foco.has(c) ? "foco" : "outro")}, ...(m ? [mk("span", {}, c), esc(c)] : [esc(c), mk("span", {}, c)]));
+  alvo.append(mk("h3", {}, D.titulo || `Últimos resultados · ${D.rodada}ª rodada`),
+    mk("p", {class: "ur-sub"}, todos ? "Jogos já disputados da rodada, do mais recente ao mais antigo."
+      : "Jogos já disputados da rodada com clubes desta aba (em negrito), do mais recente ao mais antigo."));
+  let dia = "";
+  for (const j of D.jogos) {
+    if (j.data !== dia) { dia = j.data; alvo.append(mk("div", {class: "ur-dia"}, `${j.dia} ${j.data}`)); }
+    const linha = mk("div", {class: "ur-j"}, lado(j.mandante, true), mk("span", {class: "ur-p"}, `${j.gm} x ${j.gv}`), lado(j.visitante, false));
+    if (j.atrasado) linha.append(mk("span", {class: "ur-at"}, `${j.rodada}ª rodada, jogo atrasado`));
+    alvo.append(linha);
+  }
+})();
+</script>
+
 </body>
 </html>
