@@ -237,7 +237,9 @@ table.ranking{min-width:0;width:100%}
 #tabSim td.n,#tabSim th.n{text-align:right}
 #tabSim tr.z4 td{background:#FBEDED}
 #tabSim tr.g4 td{background:#ECE2F5}
-#tabSim tr.pre td{background:#F6F1FA}   /* pré-Libertadores: roxo mais claro que o da fase de grupos */
+#tabSim tr.pre td{background:#F6F1FA}
+#tabSim tr.sula td{background:#E7F4EA}   /* Sul-Americana (30/11) */
+.leg-zonas{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--texto-2)}.leg-zonas i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}   /* pré-Libertadores: roxo mais claro que o da fase de grupos */
 #tabSim th.lib,#tabSim td.lib{border-left:2px solid var(--texto)}
 #tabSim td.n:first-child{font-weight:700;color:var(--texto-2)}
 #tabSim .zero{color:#B5B5B5}
@@ -320,6 +322,7 @@ html.modo-video .abas{display:none}
       <div class="g-cards" id="gCards"></div>
       <section class="ult-res" id="ultRes" aria-label="Últimos resultados"></section>
       <div class="tabela-wrap"><table class="ranking" id="tabSim"></table></div>
+      <p class="leg-zonas"><span><i style="background:#ECE2F5"></i>Libertadores (grupos)</span><span><i style="background:#F6F1FA"></i>Pré-Libertadores</span><span><i style="background:#E7F4EA"></i>Sul-Americana</span><span><i style="background:#FBEDED"></i>Rebaixamento</span></p>
       <p class="nota" id="notaDes" style="margin-top:6px;font-weight:600"></p>
       <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró, confronto direto (só entre dois clubes), menos cartões vermelhos, menos cartões amarelos e sorteio. <b>Lib.</b>: chance de Libertadores · <b>Sula</b>: chance de Sul-Americana (os 6 seguintes depois da Libertadores, sem rebaixados) · <b>Cai</b>: chance de cair. <b>Pode terminar</b>: do melhor ao pior lugar ainda possível pela matemática, com os jogos que você fixou (empate em pontos e vitórias conta para os dois lados; com ~, a faixa vista nos cenários simulados, quando a conta exata fica pesada demais para o navegador). Fundo roxo: fase de grupos; roxo mais claro: pré-Libertadores (vagas garantidas pela tabela, no menor G possível). No celular, J, V, E, D, GP e GC ficam ocultos.</p>
       <p class="calc" id="calc"></p>
@@ -720,6 +723,23 @@ const fecha100 = obj => { const ks = Object.keys(obj).filter(k => obj[k] > 0), d
   const r = Object.fromEntries(Object.keys(obj).map(k => [k, "0,0%"])); ks.forEach((k, i) => r[k] = (base[i] / 10).toFixed(1).replace(".", ",") + "%"); return r; };
 /* fase de grupos direto pela tabela: G mínimo do cenário simulado menos 2 (G4 normal; até o 5º com o Palmeiras campeão da Libertadores) */
 const gminDe = T => Math.min(...[6, 7, 8, 9].filter(k => (T[k] || 0) > 0)), grpDe = T => gminDe(T) - 2;
+/* zonas da tabela mostrada (Victor, 30/11): a mesma divisão de vagas do motor, aplicada à ordem atual ("se acabasse agora").
+   Final em aberto: a escolha do usuário ou, sem escolha, o lado mais provável. Quem tem Libertadores por fora (Grêmio pela Copa, se escapar) fica com a cor dela. */
+function zonas(rows) {
+  const ord = rows.map(r => r.clube), pos = Object.fromEntries(ord.map((c, i) => [c, i]));
+  const lado = k => FIN[k] != null ? FIN[k] : DADOS.finais[k].prob >= 0.5;
+  const reb = c => pos[c] >= 16, top4 = c => pos[c] <= 3, gar = new Map(), pool = ["G", "G", "G", "G", "P"];
+  for (const [ok, c] of [[lado("lib"), "Palmeiras"], [lado("sula"), "Atlético-MG"]]) if (ok) { if (reb(c) || gar.has(c)) pool.push("G"); else gar.set(c, "G"); }
+  const cp = lado("copa"), c = cp ? "Palmeiras" : "Grêmio", v = cp ? "Grêmio" : "Palmeiras"; let fv;
+  if (reb(c)) { pool.push("G"); fv = "P"; } else if (gar.has(c) || top4(c)) { fv = "G"; pool.push("P"); } else { gar.set(c, "G"); fv = "P"; }
+  if (reb(v) || gar.has(v) || top4(v)) pool.push(fv); else gar.set(v, fv);
+  pool.sort();
+  const fila = ord.filter(x => !gar.has(x) && pos[x] < 16);
+  pool.forEach((f, n) => gar.set(fila[n], f));
+  const z = {}; ord.forEach(x => z[x] = reb(x) ? "z4" : gar.get(x) === "G" ? "g4" : gar.get(x) === "P" ? "pre" : "");
+  fila.slice(pool.length, pool.length + 6).forEach(x => z[x] = "sula");
+  return z;
+}
 const okV = () => { const s = el("span", {class: "ok-v", title: "vaga garantida"}); s.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1DB954"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'; return s; };
 function desenhaResultado(R) {
   ULTIMO = R;
@@ -736,9 +756,10 @@ function desenhaResultado(R) {
     th("GP", "n gpgc md"), th("GC", "n gpgc md"), th("SG", "n sg"), th("Lib.", "lib"), th("Sula", "sula", "chance de Sul-Americana"), th("Cai", "lc cai"), th("Pode terminar", "pt", "posições que ainda são possíveis pela matemática")));
   const corpo = el("tbody");
   const td = (v, k, r, cls) => el("td", {class: "n " + (cls || "")}, el("span", {class: r[k] !== HOJE[r.clube][k] && k === "P" ? "mudou" : ""}, k === "SG" && v > 0 ? "+" + v : v));
+  const ZN = zonas(rows);
   rows.forEach((r, i) => {
     const f = FIM[r.clube], pts = f.ptsMin === f.ptsMax ? String(f.ptsMin) : num1(f.pts);
-    const tr = el("tr", {class: (i >= 16 ? "z4" : i < grpDe(R.tamanho) ? "g4" : i < gminDe(R.tamanho) ? "pre" : "") + (i === 15 ? " corte" : "")},
+    const tr = el("tr", {class: ZN[r.clube] + (i === 15 ? " corte" : "")},
       el("td", {class: "n"}, i + 1),
       el("td", {}, el("span", {class: "cl", title: r.clube}, escudo(r.clube), el("span", {class: "nm"}, r.clube))),
       td(r.P, "P", r, ""), td(r.J, "J", r, "jv"), td(r.V, "V", r, "jv"), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
@@ -866,11 +887,11 @@ async function imagemSim(fmt) {
   const cab = [["#", cols.pos, "left"], ["P", cols.P, "right"], ["V", cols.V, "right"], ["SG", cols.SG, "right"], ["LIB.", cols.Lib, "right"], ["SULA", cols.Sula, "right"], ["CAI", cols.Cai, "right"]];
   cab.forEach(([t, x, a]) => { g.textAlign = a; g.fillText(t, x, y); }); g.textAlign = "left";
   y += 14; g.fillStyle = TX; g.fillRect(M, y, W - 2 * M, 3); y += 3;
+  const ZI = zonas(rows);
   rows.forEach((r, i) => {
     const f = FIMc[r.clube], top = y + i * rh;
-    if (i < grpDe(ULTIMO.tamanho)) { g.fillStyle = "#ECE2F5"; g.fillRect(M, top, W - 2 * M, rh); }
-    else if (i < gminDe(ULTIMO.tamanho)) { g.fillStyle = "#F6F1FA"; g.fillRect(M, top, W - 2 * M, rh); }
-    if (i >= 16) { g.fillStyle = "#FBEDED"; g.fillRect(M, top, W - 2 * M, rh); }
+    const zc = {g4: "#ECE2F5", pre: "#F6F1FA", sula: "#E7F4EA", z4: "#FBEDED"}[ZI[r.clube]];
+    if (zc) { g.fillStyle = zc; g.fillRect(M, top, W - 2 * M, rh); }
     g.fillStyle = "#E3E3E3"; g.fillRect(M, top + rh - 1, W - 2 * M, 1);
     if (i === 15) { g.fillStyle = "#C62828"; g.fillRect(M, top + rh - 2, W - 2 * M, 3); }
     const cy = top + rh / 2, fs = st ? 28 : 23;
