@@ -274,6 +274,7 @@ html.modo-video .video-nav:hover{opacity:1}
 .kpis .kpi b.kpi-num{display:flex;align-items:center;gap:3px}.seta-queda{display:inline-flex;line-height:0;opacity:.75}.seta-queda svg{width:16px;height:16px}@media (max-width:640px){.seta-queda svg{width:13px;height:13px}}
 .kpis{grid-template-columns:repeat(var(--nk,4),minmax(0,1fr))}
 .kpis .kpi b{font-size:clamp(24px,2.7vw,36px)}
+h2 img.esc-tit{height:1.15em;width:1.15em;object-fit:contain;vertical-align:-0.2em;margin:0 5px 0 2px}
 .kpis .kpi.kpi-ast b.kpi-num{color:var(--texto-2)}.kpis sup.ast{font-size:.55em;margin-left:1px;align-self:flex-start}.kpi-nota{margin:6px 0 0;font-size:12.5px;color:var(--texto-2)}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -306,7 +307,7 @@ html.modo-video .abas{display:none}
 
   <section class="bloco" style="margin-top:6px">
     <h2 id="titTab">A tabela de quem ainda pode cair matematicamente</h2>
-    <p class="h2sub">Clubes que a matemática ainda permite rebaixar e que caíram em pelo menos um dos 50 mil cenários. <span id="mTabela"></span></p>
+    <p class="h2sub">Clubes que a matemática ainda permite rebaixar. <span id="mTabela"></span></p>
     <div class="tabela-wrap"><table class="ranking" id="tabAmeaca"></table></div>
     <p class="nota"><b>P</b>: pontos · <b>J</b>: jogos · <b>V</b>, <b>E</b>, <b>D</b>: vitórias, empates e derrotas · <b>GP</b> e <b>GC</b>: gols pró e contra · <b>SG</b>: saldo · <b>%</b>: aproveitamento · <b>Máx.</b>: pontos se vencer todos os jogos que faltam · <b>Cai</b>: chance de cair na simulação. Desempate: vitórias, saldo, gols pró, confronto direto (só entre dois), cartões vermelhos e amarelos. No celular, E, D, GP e GC ficam ocultos.</p>
   </section>
@@ -319,38 +320,26 @@ html.modo-video .abas{display:none}
   </section>
 
   <section class="bloco" style="margin-top:48px">
-    <div class="duas">
-      <div>
+    <div style="max-width:760px">
         <h2>Chance de cair</h2>
         <p class="h2sub">% dos cenários em que o clube termina entre 17º e 20º. <span id="mMuda"></span></p>
         <div class="barras-lista" id="chance"></div>
-      </div>
-      <div>
-        <h2>Como termina</h2>
-        <p class="h2sub">Pontos no fim: média (bolinha), faixa de 80% dos cenários (barra) e o mínimo e o máximo que ainda dá para fazer (linha fina).</p>
-        <div class="relativo" id="final"></div>
-      </div>
     </div>
   </section>
 
   <section class="bloco" id="blocoDuplas">
-    <h2>Quem cai com Remo e Chapecoense</h2>
+    <h2 id="duplasTit">Quem cai com Remo e Chapecoense</h2>
     <p class="h2sub"><span id="duplasSit">Remo e Chapecoense caem em praticamente todos os cenários.</span> Todas as duplas que ficaram com as outras duas vagas do Z4 em algum dos 50 mil cenários, em % dos cenários.</p>
     <div class="barras-lista duplas" id="duplas"></div>
   </section>
 
   <section class="bloco">
-    <div class="duas">
+    <div style="max-width:760px">
       <div>
         <h2 id="curvaTit"><span class="linhaZ4">45</span> pontos devem ser o suficiente</h2>
         <p class="h2sub">Chance de cair de quem termina com cada pontuação, nos 50 mil cenários.<span id="curvaAbaixo"></span><span id="curva44"></span></p>
         <div class="relativo" id="curva"></div>
         <div class="leg" id="curvaLeg"></div>
-      </div>
-      <div>
-        <h2>Quanto falta para chegar lá</h2>
-        <p class="h2sub">Pontos que faltam até os <span class="linhaZ4">45</span> e em quantos cenários o clube chega lá. Clique numa coluna para ordenar.</p>
-        <div class="tabela-wrap"><table class="ranking" id="tab44"></table></div>
       </div>
     </div>
   </section>
@@ -516,12 +505,12 @@ if (SO_MAT.length) document.getElementById("kpis").after(el("p", {class: "nota k
   `* ${SO_MAT.map(NOME).join(" e ")} não ${SO_MAT.length > 1 ? "caíram" : "caiu"} em nenhuma das 50 mil simulações, mas a matemática ainda permite.`));
 
 /* tabela de quem ainda pode cair */
-{ const TB = DADOS.tabela.filter(r => r.rebaixado || (r.pode_cair && r.cai > 0));
+{ const TB = DADOS.tabela.filter(r => r.rebaixado || (r.pode_cair && r.cai > 0) || SO_MAT.includes(r.clube));   // com asterisco: só pela matemática (29/11)
   { const EXT = ["zero", "uma", "duas", "três", "quatro"], EXTM = ["zero", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez"];
-    const n = TB.filter(r => !r.rebaixado).length, cap = t => t[0].toUpperCase() + t.slice(1);   // título com as vagas que sobram e quem disputa
+    const n = TB.filter(r => !r.rebaixado && !SO_MAT.includes(r.clube)).length, cap = t => t[0].toUpperCase() + t.slice(1);   // título com as vagas que sobram e quem disputa
     if (VAGAS > 0 && n > VAGAS) document.getElementById("titTab").textContent = `${n} times para ${VAGAS} ${VAGAS === 1 ? "vaga" : "vagas"}`; }   // numeral (Victor, 29/11)
   const sinal = v => v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0";
-  document.getElementById("mTabela").textContent = TB.length + " clubes, do " + TB[0].pos + "º ao 20º.";
+  document.getElementById("mTabela").textContent = TB.length + " clubes, do " + TB[0].pos + "º ao 20º." + (SO_MAT.length ? " * Não caiu em nenhuma das 50 mil simulações." : "");
   tabela("tabAmeaca", TB, [
     {rot: "#", val: r => r.pos, n: true, cls: () => "pos"},
     {rot: "", val: r => r.clube, cel: r => clube(r.clube)},
@@ -535,7 +524,7 @@ if (SO_MAT.length) document.getElementById("kpis").after(el("p", {class: "nota k
     {rot: "SG", val: r => r.SG, cel: r => sinal(r.SG), n: true},
     {rot: "%", val: r => r.aprov, cel: r => Math.round(r.aprov), n: true},
     {rot: "Máx.", val: r => r.max, n: true},
-    {rot: "Cai", val: r => r.cai, cel: r => r.rebaixado ? el("span", {class: "caiu", title: "já rebaixado pela matemática"}, "caiu") : el("b", {style: "font-size:15px"}, pc(r.cai)), n: true},
+    {rot: "Cai", val: r => r.cai, cel: r => r.rebaixado ? el("span", {class: "caiu", title: "já rebaixado pela matemática"}, "caiu") : (SO_MAT.includes(r.clube) ? el("b", {style: "font-size:15px;color:var(--texto-2)"}, "0%", el("sup", {}, "*")) : el("b", {style: "font-size:15px"}, pc(r.cai))), n: true},
   ], {i: -1, dir: 1}, r => (r.pos >= 17 ? "z4" : "") + (r.pos === 17 ? " corte" : "")); }
 
 
@@ -568,6 +557,7 @@ document.getElementById("chance").replaceChildren(...porChance.map(r => el("div"
   el("b", {}, pc(r.chance_cair)), el("span", {class: "pts"}, `${r.pontos} pts · ${r.posicao}º`))));
 
 /* quem cai com Remo e Chapecoense */
+document.getElementById("duplasTit").replaceChildren("Quem cai com ", escudo("Remo", "esc-tit"), "Remo e ", escudo("Chapecoense", "esc-tit"), "Chapecoense");
 { const ja = ["Remo", "Chapecoense"].filter(c => (DADOS.tabela.find(r => r.clube === c) || {}).rebaixado);
   if (ja.length) document.getElementById("duplasSit").textContent = ja.length === 2 ? "Remo e Chapecoense já estão rebaixados pela matemática."
     : `${ja[0]} já está rebaixado pela matemática; ${ja[0] === "Remo" ? "a Chapecoense cai" : "o Remo cai"} em praticamente todos os cenários.`; }
@@ -583,7 +573,7 @@ document.getElementById("chance").replaceChildren(...porChance.map(r => el("div"
 
 /* como termina */
 function desenhaFinal() {
-  const box = document.getElementById("final"); box.replaceChildren();
+  const box = document.getElementById("final"); if (!box) return; box.replaceChildren();   // bloco "Como termina" saiu em 29/11
   const rows = [...CLUBES].sort((a, b) => a.posicao - b.posicao);   // ordem da tabela, de cima para baixo (como no painel da Libertadores)
   const mxp = r => r.pontos + 3 * r.jogos_restantes;
   const lo = 2 * Math.floor(Math.min(...rows.map(r => r.pontos)) / 2), hi = 2 * Math.ceil(Math.max(...rows.map(mxp)) / 2);
@@ -644,7 +634,7 @@ function desenhaCurva() {
 }
 
 /* quanto falta */
-tabela("tab44", [...CLUBES].sort((a, b) => a.posicao - b.posicao), [
+if (document.getElementById("tab44")) tabela("tab44", [...CLUBES].sort((a, b) => a.posicao - b.posicao), [
   {rot: "", val: r => r.clube, cel: r => clube(r.clube)},
   {rot: "Pts", val: r => r.pontos, n: true},
   {rot: "Jogos", val: r => r.jogos_restantes, n: true},
