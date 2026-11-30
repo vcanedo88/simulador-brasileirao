@@ -323,7 +323,7 @@ html.modo-video .abas{display:none}
 
   <section class="bloco" id="como">
     <h2>Como funciona</h2>
-    <p class="h2sub" style="max-width:860px">A mesma conta dos painéis, feita no seu navegador: os jogos em Modelo são sorteados <span id="mN2"></span> vezes com as chances do índice do canal (em <b>Mercado</b>, com as odds médias do mercado de apostas, sem a margem das casas); os que você escolheu ficam fixos. Desde 30/11, o modelo desconta quem já não tem nada em jogo pela matemática, quando o adversário ainda tem: na reta final da Série A de 2006 a 2025, esse time venceu em casa 37% dos jogos, e não os 49% que a força indicava. Sem placar, o saldo de quem vence é sorteado (1 gol em 60% das vezes, 2 em 28%, 3 em 12%). Em Sortear, o placar vem do xG sem pênaltis da temporada (FotMob/Opta), com o mando. Final da Libertadores: <span id="mFin"></span>. Vagas: G4 na fase de grupos e o 5º na pré (com o Palmeiras campeão da Libertadores, o 5º vai aos grupos e o 7º à pré); campeões da Libertadores e da Copa do Brasil vão aos grupos e o vice da Copa, à pré; vaga de quem já está classificado ou caiu passa para a tabela. Sem nenhuma escolha, os números ficam a até 1 ponto dos do painel: é a variação natural do sorteio.</p>
+    <p class="h2sub" style="max-width:860px">A mesma conta dos painéis, feita no seu navegador: os jogos em Modelo são sorteados <span id="mN2"></span> vezes com as chances do índice do canal (em <b>Mercado</b>, com as odds médias do mercado de apostas, sem a margem das casas); os que você escolheu ficam fixos. Desde 30/11, o modelo desconta quem já não tem nada em jogo pela matemática, quando o adversário ainda tem: na reta final da Série A de 2006 a 2025, esse time venceu em casa 37% dos jogos, e não os 49% que a força indicava. Sem placar, o saldo de quem vence é sorteado (1 gol em 60% das vezes, 2 em 28%, 3 em 12%). Em Sortear, a margem e os gols seguem os placares do Brasileirão 2026 (como nas outras abas), e o xG sem pênaltis da temporada (FotMob/Opta) só inclina a margem para quem cria mais. Final da Libertadores: <span id="mFin"></span>. Vagas: G4 na fase de grupos e o 5º na pré (com o Palmeiras campeão da Libertadores, o 5º vai aos grupos e o 7º à pré); campeões da Libertadores e da Copa do Brasil vão aos grupos e o vice da Copa, à pré; vaga de quem já está classificado ou caiu passa para a tabela. Sem nenhuma escolha, os números ficam a até 1 ponto dos do painel: é a variação natural do sorteio.</p>
   </section>
 
   <footer class="rodape">
@@ -752,14 +752,20 @@ const BTNS = [...document.querySelectorAll(".btnSort")];
 const rotSort = t => BTNS.forEach(b => b.textContent = t);
 let animando = false;
 const escolheIdx = ps => { let x = Math.random(), a = 0; for (let i = 0; i < ps.length; i++) { a += ps[i]; if (x < a) return i; } return ps.length - 1; };
-const poisson = l => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L); return k - 1; };
+/* placar (30/11): margem e gols pela distribuição da temporada, como nas outras abas; o xG só inclina a margem
+   (quem tem xG bem maior que o do rival tende a ganhar por mais). Antes os gols saíam direto do xG e havia goleada demais. */
+const _DE = DADOS.desempate || {}, _DIST = _DE.dist || {perdedor: {1: [[0], [1]], 2: [[0], [1]], 3: [[0], [1]]}, empate: [[0, 1, 2, 3], [0.33, 0.45, 0.18, 0.04]]};
+const MARGENS = (() => { const c = [0, 0, 0, 0, 0]; for (const [, , a, b] of _DE.jogos || []) if (a !== b) c[Math.min(Math.abs(a - b), 5) - 1]++;
+  const n = c.reduce((x, y) => x + y, 0); return n ? c.map(x => x / n) : [0.6, 0.27, 0.09, 0.03, 0.01]; })();
+const INCL_XG = 0.15;
+const deDist = ([ks, ps]) => ks[escolheIdx(ps)];
 function placarSorteado(j) {
   // o resultado (vitória, empate ou derrota) sai do modelo, com as chances dos botões
   const t = j.pm + j.pe + j.pv, u = Math.random() * t, r = u < j.pm ? "m" : u < j.pm + j.pe ? "e" : "v";
-  // o placar sai do xG da temporada: gols de cada lado ~ Poisson(ataque de um x defesa do outro, com o mando), até bater com o resultado
-  if (j.lam) for (let i = 0; i < 1000; i++) { const a = poisson(j.lam[0]), b = poisson(j.lam[1]); if ((a > b ? "m" : a === b ? "e" : "v") === r) return [a, b]; }
-  if (r === "e") { const g = escolheIdx([0.33, 0.45, 0.18, 0.04]); return [g, g]; }   // reserva, se faltar o xG
-  const m = 1 + escolheIdx([0.6, 0.28, 0.12]), l = escolheIdx([0.55, 0.35, 0.10]);
+  if (r === "e") { const g = deDist(_DIST.empate); return [g, g]; }
+  const w = r === "m" ? 0 : 1, d = j.lam ? j.lam[w] - j.lam[1 - w] : 0;
+  let ps = MARGENS.map((p, i) => p * Math.exp(INCL_XG * d * i)); const s = ps.reduce((x, y) => x + y, 0); ps = ps.map(p => p / s);
+  const m = 1 + escolheIdx(ps), l = deDist(_DIST.perdedor[Math.min(m, 3)]);
   return r === "m" ? [l + m, l] : [l, l + m];
 }
 const sortear = async () => {
