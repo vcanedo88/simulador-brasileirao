@@ -882,7 +882,7 @@ async function imagemSim(fmt) {
   const gs = [6, 7, 8].filter(k => (ULTIMO.tamanho[k] || 0) > 0).map(k => `${k === 6 ? "G6" : "G" + k} ${T1[k]}`).join("   ·   ");
   g.fillText(gs, M, y); y += st ? 46 : 38;
   // tabela
-  const rh = st ? 66 : 47, cols = {pos: M + 10, esc: M + 70, nome: M + (st ? 124 : 112), P: 560, V: 630, SG: 718, Lib: 820, Sula: 920, Cai: W - M - 10};   // coluna Sula na imagem (Victor, 30/11)
+  const rh = st ? 60 : 42, cols = {pos: M + 10, esc: M + 70, nome: M + (st ? 124 : 112), P: 560, V: 630, SG: 718, Lib: 820, Sula: 920, Cai: W - M - 10};   // coluna Sula na imagem (Victor, 30/11)
   g.font = F(700, st ? 22 : 19); g.fillStyle = T2;
   const cab = [["#", cols.pos, "left"], ["P", cols.P, "right"], ["V", cols.V, "right"], ["SG", cols.SG, "right"], ["LIB.", cols.Lib, "right"], ["SULA", cols.Sula, "right"], ["CAI", cols.Cai, "right"]];
   cab.forEach(([t, x, a]) => { g.textAlign = a; g.fillText(t, x, y); }); g.textAlign = "left";
@@ -894,7 +894,7 @@ async function imagemSim(fmt) {
     if (zc) { g.fillStyle = zc; g.fillRect(M, top, W - 2 * M, rh); }
     g.fillStyle = "#E3E3E3"; g.fillRect(M, top + rh - 1, W - 2 * M, 1);
     if (i === 15) { g.fillStyle = "#C62828"; g.fillRect(M, top + rh - 2, W - 2 * M, 3); }
-    const cy = top + rh / 2, fs = st ? 28 : 23;
+    const cy = top + rh / 2, fs = st ? 27 : 22;
     g.textBaseline = "middle"; g.fillStyle = T2; g.font = F(700, fs); g.textAlign = "left"; g.fillText(String(i + 1), cols.pos, cy);
     const es = rh * 0.66, im = imgs[r.clube]; if (im) { const k = Math.min(es / im.width, es / im.height); g.drawImage(im, cols.esc, cy - im.height * k / 2, im.width * k, im.height * k); }
     g.fillStyle = TX; g.font = F(500, fs); g.fillText(r.clube, cols.nome, cy);
@@ -912,6 +912,25 @@ async function imagemSim(fmt) {
     g.fillText(caiu ? "caiu" : f.cai <= 0 ? "–" : f.cai >= 100 ? ">99%" : pc(f.cai), cols.Cai, cy);
     g.textAlign = "left"; g.textBaseline = "alphabetic";
   });
+  // resultados da rodada (Victor, 30/11): os 10 jogos em 2 linhas de 5; o que não foi escolhido fica em cinza
+  { let yr = y + rows.length * rh + (st ? 52 : 34);
+    const rod = DADOS.jogos[0] && DADOS.jogos[0].rodada;
+    g.fillStyle = T2; g.font = F(700, st ? 22 : 18); g.textAlign = "left"; g.fillText((rod ? rod + "ª RODADA" : "JOGOS") + " · RESULTADOS DESTA SIMULAÇÃO", M, yr);
+    yr += st ? 14 : 10;
+    await Promise.all(DADOS.jogos.flatMap(j => [j.mandante, j.visitante]).map(async c => { if (!(c in imgs)) imgs[c] = ESCUDOS[c] ? await carregaImg(ESCUDOS[c]) : null; }));
+    const cw = (W - 2 * M) / 5, ch = st ? 66 : 54, es = st ? 42 : 34;
+    DADOS.jogos.forEach((j, n) => {
+      const x0 = M + (n % 5) * cw, y0 = yr + Math.floor(n / 5) * (ch + (st ? 8 : 6)), cy = y0 + ch / 2;
+      g.fillStyle = "#F4F4F4"; g.fillRect(x0 + 3, y0, cw - 6, ch);
+      const dr = (c, x) => { const im = imgs[c]; if (im) { const k = Math.min(es / im.width, es / im.height); g.drawImage(im, x, cy - im.height * k / 2, im.width * k, im.height * k); } };
+      dr(j.mandante, x0 + 10); dr(j.visitante, x0 + cw - 10 - es);
+      const e = ESC[chaveJ(j)]; let t, cor = TX, f = F(700, st ? 30 : 25);
+      if (Array.isArray(e)) t = `${e[0]} x ${e[1]}`;
+      else if (e) { t = e === "m" ? "◂ vence" : e === "v" ? "vence ▸" : "empate"; f = F(700, st ? 19 : 16); cor = ROXO; }
+      else { t = "x"; cor = "#B5B5B5"; }
+      g.fillStyle = cor; g.font = f; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(t, x0 + cw / 2, cy + 1);
+      g.textAlign = "left"; g.textBaseline = "alphabetic";
+    }); }
   // rodapé
   const yb = H - (st ? 70 : 48);
   if (simb) g.drawImage(simb, W - M - (st ? 56 : 44), yb - (st ? 40 : 32), st ? 56 : 44, st ? 56 : 44);
