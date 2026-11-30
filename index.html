@@ -605,8 +605,7 @@ if (SO_MAT.length) { const n = document.getElementById("tabIndice").closest("sec
           ...(S.turno ? [` (no 1º turno, ${S.turno[0]} ${S.turno[2]} x ${S.turno[3]} ${S.turno[1]}: uma vitória para cada lado e saldo zero nos dois jogos).`] : ["."])),
         lin("2", "Só um entre ", E("Internacional", "Inter"), " e ", E("Botafogo"), " vence: a vaga fica entre os dois."),
         lin("3", `Cartões empatam no fim. Hoje: `, E(S.mand), ` ${S.vm} vermelhos e ${S.am} amarelos; `, E(S.vis), ` ${S.vv} e ${S.av}. No jogo: ${verm} e ${cartoes}.`)),
-      el("p", {class: "nota", style: "margin-top:12px;font-size:14px"}, el("b", {}, `Chance: cerca de ${n1(S.p_total)}%`),
-        ` (${n1(S.p_margem)}% × ${n1(S.p_um)}% × ${n1(S.p_cart)}%, pela média de cartões de cada clube).`));
+      el("p", {class: "nota", style: "margin-top:12px;font-size:14px"}, el("b", {}, `Chance: cerca de ${n1(S.p_total)}%`)));   // sem a conta (Victor, 30/11)
   } }
 
 /* quem cai com Remo e Chapecoense */
