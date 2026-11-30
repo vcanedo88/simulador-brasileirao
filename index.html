@@ -538,7 +538,7 @@ if (SO_MAT.length) document.getElementById("kpis").after(el("p", {class: "nota k
   if (VAGAS === 2 && DU.length && pDois > 0.5 && pDois < 99.5 && gr.length >= 2) {
     const mk = peq.length === 1 && MERC.cai && MERC.cai[peq[0]] != null ? 100 - MERC.cai[peq[0]] : null;
     const txt = el("div", {class: "dg-txt"}, el("strong", {}, "de chance de caírem dois grandes"));
-    if (peq.length === 1) txt.append(`Só não acontece se o ${peq[0]} cair (${pc(C[peq[0]] ? C[peq[0]].chance_cair : 0)}). Se ele escapar, as duas vagas ficam com dois entre ${gr.join(", ").replace(/, ([^,]*)$/, " e $1")}` + (SO_MAT.filter(c => GRANDES.has(c)).length ? ` (o ${SO_MAT.filter(c => GRANDES.has(c)).join(" e o ")}, só pela matemática)` : "") + ".");
+    if (peq.length === 1) txt.append(`Só não acontece se o ${peq[0]} cair (${pc(C[peq[0]] ? C[peq[0]].chance_cair : 0)}). Se ele escapar, as duas vagas ficam com dois entre ${gr.join(", ").replace(/, ([^,]*)$/, " e $1")}` + ".");
     else txt.append("Soma das duplas de rebaixados formadas só por clubes grandes.");
     if (mk != null) txt.append(" ", el("span", {class: "dg-merc"}, `Mercado: ${pc(mk)}.`));
     (document.querySelector(".kpi-nota") || document.getElementById("kpis")).after(el("div", {class: "dois-g"}, el("span", {class: "dg-num"}, pc(pDois)), txt));
