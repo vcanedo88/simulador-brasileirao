@@ -319,7 +319,7 @@ html.modo-video .abas{display:none}
     <h2 id="titTab">A tabela de quem ainda pode cair matematicamente</h2>
     <p class="h2sub">Clubes que a matemática ainda permite rebaixar. <span id="mTabela"></span></p>
     <div class="tabela-wrap"><table class="ranking" id="tabAmeaca"></table></div>
-    <p class="nota"><b>P</b>: pontos · <b>J</b>: jogos · <b>V</b>, <b>E</b>, <b>D</b>: vitórias, empates e derrotas · <b>GP</b> e <b>GC</b>: gols pró e contra · <b>SG</b>: saldo · <b>%</b>: aproveitamento · <b>Máx.</b>: pontos se vencer todos os jogos que faltam · <b>Cai</b>: chance de cair na simulação. Desempate: vitórias, saldo, gols pró, confronto direto (só entre dois), cartões vermelhos e amarelos. No celular, E, D, GP e GC ficam ocultos.</p>
+    <p class="nota"><b>P</b>: pontos · <b>J</b>: jogos · <b>V</b>, <b>E</b>, <b>D</b>: vitórias, empates e derrotas · <b>GP</b> e <b>GC</b>: gols pró e contra · <b>SG</b>: saldo · <b>%</b>: aproveitamento · <b>Máx.</b>: pontos se vencer todos os jogos que faltam · <b>Cai</b>: chance de cair na simulação. Desempate: vitórias, saldo, gols pró, confronto direto (só entre dois), cartões vermelhos e amarelos. No celular, J, E, D, GP, GC, % e Máx. ficam ocultos.</p>
   </section>
 
   <section class="bloco" id="blocoDuplas" style="margin-top:48px">
@@ -511,7 +511,7 @@ document.getElementById("kpis").replaceChildren(...KPIS.map((c, i) => {
   const r = C[c], t = TV[c], ast = SO_MAT.includes(c);
   const pos = r ? r.posicao : t.pos, pts = r ? r.pontos : t.P;
   return el("div", {class: "kpi" + (FOCO.includes(c) ? " destaque" : "") + (ast ? " kpi-ast" : "")}, el("div", {class: "kpi-esc"}, escudo(c), el("strong", {}, NOME(c))),
-    el("b", {class: "kpi-num"}, ast ? "0%" : pc(r.chance_cair), ast ? el("sup", {class: "ast"}, "*") : setaQueda()), ...(ast ? [] : mercPc("cai", c)),
+    el("b", {class: "kpi-num"}, ast ? "0%" : pc(r.chance_cair), ast ? el("sup", {class: "ast"}, "*") : setaQueda()),
     el("span", {}, `${pos}º · ${pts} pts` + (t ? ` · ${t.V}V · SG ${t.SG > 0 ? "+" : ""}${t.SG}` : "")));
 }));
 if (SO_MAT.length) document.getElementById("kpis").after(el("p", {class: "nota kpi-nota"},
@@ -525,14 +525,14 @@ const faixaP = c => { const p = (DADOS.posicoes || {})[c]; return p ? el("b", {}
     if (VAGAS > 0 && n > VAGAS) { document.getElementById("titTab").textContent = `${n} times para ${VAGAS} ${VAGAS === 1 ? "vaga" : "vagas"}`; window.__COM_CART = !!DADOS.cartoes; } }   // numeral (Victor, 29/11)
   const sinal = v => v > 0 ? "+" + v : v < 0 ? "−" + Math.abs(v) : "0";
   document.getElementById("mTabela").textContent = TB.length + " clubes, do " + TB[0].pos + "º ao 20º.";
-  if (MERC.cai) document.getElementById("tabAmeaca").closest("section").querySelector(".nota").append(` · Embaixo do %, a chance pelo mercado de apostas: a mesma simulação, com as chances de cada jogo pelas odds médias (sem a margem das casas), lidas em ${MERC.lida}.`);
+  if (MERC.cai) document.getElementById("tabAmeaca").closest("section").querySelector(".nota").append(` · Modelo: chance de cair pelo modelo do canal. Mercado: a mesma simulação, com as chances de cada jogo pelas odds médias do mercado de apostas (sem a margem das casas), lidas em ${MERC.lida}.`);
   if (window.__COM_CART) document.getElementById("tabAmeaca").closest("section").querySelector(".nota").append(` · <b>CV</b> e <b>CA</b>: cartões vermelhos e amarelos (${DADOS.cartoes.fonte}).`.replace(/<\/?b>/g, ""));
   if (SO_MAT.length) document.getElementById("tabAmeaca").closest("section").querySelector(".nota").append(` · *: ${SO_MAT.map(NOME).join(" e ")} não ${SO_MAT.length > 1 ? "caíram" : "caiu"} em nenhuma das 50 mil simulações, mas a matemática ainda permite.`);
   tabela("tabAmeaca", TB, [
     {rot: "#", val: r => r.pos, n: true, cls: () => "pos"},
     {rot: "", val: r => r.clube, cel: r => SO_MAT.includes(r.clube) ? el("span", {class: "com-ast"}, clube(r.clube), el("sup", {class: "ast"}, "*")) : clube(r.clube)},
     {rot: "P", val: r => r.P, n: true, cls: () => "p"},
-    {rot: "J", val: r => r.J, n: true},
+    {rot: "J", val: r => r.J, n: true, so: MERC.cai ? "lg" : ""},
     {rot: "V", val: r => r.V, n: true},
     {rot: "E", val: r => r.E, n: true, so: "lg"},
     {rot: "D", val: r => r.D, n: true, so: "lg"},
@@ -544,7 +544,8 @@ const faixaP = c => { const p = (DADOS.posicoes || {})[c]; return p ? el("b", {}
     ...(window.__COM_CART ? [   // cartões: último critério antes do sorteio (Victor, 29/11: só em "4 times para 2 vagas")
       {rot: "CV", dica: "cartões vermelhos", val: r => DADOS.cartoes.vermelhos[r.clube], n: true},
       {rot: "CA", dica: "cartões amarelos", val: r => DADOS.cartoes.amarelos[r.clube], n: true}] : []),
-    {rot: "Cai", val: r => r.cai, cel: r => r.rebaixado ? el("span", {class: "caiu", title: "já rebaixado pela matemática"}, "caiu") : (SO_MAT.includes(r.clube) ? el("b", {style: "font-size:15px;color:var(--texto-2)"}, "0%", el("sup", {}, "*")) : el("span", {}, el("b", {style: "font-size:15px"}, pc(r.cai)), ...mercPc("cai", r.clube, true))), n: true},
+    {rot: MERC.cai ? "Modelo" : "Cai", dica: "chance de cair pelo modelo do canal", val: r => r.cai, cel: r => r.rebaixado ? el("span", {class: "caiu", title: "já rebaixado pela matemática"}, "caiu") : (SO_MAT.includes(r.clube) ? el("b", {style: "font-size:15px;color:var(--texto-2)"}, "0%", el("sup", {}, "*")) : el("b", {style: "font-size:15px"}, pc(r.cai))), n: true},
+    ...(MERC.cai ? [{rot: "Mercado", dica: "chance de cair com as odds do mercado", val: r => MERC.cai[r.clube], cel: r => r.rebaixado ? "–" : SO_MAT.includes(r.clube) ? el("span", {style: "color:var(--texto-2)"}, "0%*") : el("b", {style: "font-size:15px;color:var(--texto-2)"}, pc(MERC.cai[r.clube] || 0)), n: true}] : []),
     {rot: "Pode terminar", val: r => ((DADOS.posicoes || {})[r.clube] || [0])[0], cel: r => faixaP(r.clube), n: true, so: "ctr"},
   ], {i: -1, dir: 1}, r => (r.pos >= 17 ? "z4" : "") + (r.pos === 17 ? " corte" : "")); }
 
@@ -1009,6 +1010,18 @@ const PROX = {"rodada": 38, "jogos": [{"mandante": "Cruzeiro", "visitante": "Int
 .perm h3.pm-v .g{font-size:12px;color:#fff;border-radius:4px;padding:2px 8px;margin-right:4px}.perm h3.pm-v .g7{background:var(--roxo)}.perm h3.pm-v .g8{background:#8A63B5}
 @media (min-width:761px){.perm .so-esc .pm-c{min-height:70px}}
 @media (max-width:760px){.perm .pm-c .escs.grande img{width:28px;height:28px}.perm .pm-e{min-width:0}}
+.perm .pm-l{background:var(--fundo)!important;color:var(--texto)!important;border:1px solid var(--linha,#E3E3E3)}
+.perm .pm-circ{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;background:#EEE}
+.perm .pm-h .pm-circ{width:38px;height:38px}
+.perm .pm-circ img{width:30px!important;height:30px!important;object-fit:contain;background:none!important;padding:0!important;border-radius:0!important}
+.perm .pm-h .pm-circ img{width:24px!important;height:24px!important}
+.perm .pm-e.v .pm-circ{background:#8BD77A}.perm .pm-e.e .pm-circ{background:#F3E46A}.perm .pm-e.d .pm-circ{background:#E8817B}
+.perm .pm-e.nv .pm-circ{background:linear-gradient(90deg,#F3E46A 50%,#E8817B 50%)}.perm .pm-e.ve .pm-circ{background:linear-gradient(90deg,#8BD77A 50%,#F3E46A 50%)}
+.perm .pm-e span:last-child{color:var(--texto)!important}
+.perm .pm-c .lib2{gap:14px}
+.perm .pm-gv{display:inline-flex;align-items:center;gap:3px}
+.perm .pm-g{font-size:11px;color:#fff;border-radius:4px;padding:1px 5px;line-height:1.4}.perm .pm-g.g7{background:var(--roxo)}.perm .pm-g.g8{background:#8A63B5}
+@media (max-width:760px){.perm .pm-circ{width:34px;height:34px}.perm .pm-circ img{width:24px!important;height:24px!important}.perm .pm-l .pm-e img{width:24px!important;height:24px!important}}
 </style>
 <script>
 const PERM = {"dados": {"linhas": ["Mirassol vence ou empata", "Grêmio vence por 1", "Grêmio vence por 2 a 4", "Grêmio vence por 5 ou mais"], "colunas": [["Inter não vence", "Botafogo perde"], ["Inter não vence", "Botafogo empata"], ["Inter não vence", "Botafogo vence"], ["Inter vence", "Botafogo não vence"], ["Inter vence", "Botafogo vence"]], "matriz": [{"rotulo": "Mirassol vence ou empata", "celulas": [{"chance": 23.1, "saidas": [{"caem": ["Grêmio", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 10.05, "saidas": [{"caem": ["Grêmio", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 10.67, "saidas": [{"caem": ["Grêmio", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 2.94, "saidas": [{"caem": ["Botafogo", "Grêmio"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.95, "saidas": [{"caem": ["Grêmio", "Internacional"], "cartoes": [], "placar": [], "pct": 99.18}, {"caem": ["Corinthians", "Grêmio"], "cartoes": [], "placar": [], "pct": 0.57}, {"caem": ["Grêmio"], "cartoes": [], "placar": ["Corinthians", "Internacional"], "pct": 0.25}]}]}, {"rotulo": "Grêmio vence por 1", "celulas": [{"chance": 14.61, "saidas": [{"caem": ["Botafogo", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 6.36, "saidas": [{"caem": ["Botafogo", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 6.75, "saidas": [{"caem": ["Internacional"], "cartoes": ["Grêmio", "Mirassol"], "placar": [], "pct": 100.0}]}, {"chance": 1.86, "saidas": [{"caem": ["Botafogo"], "cartoes": ["Grêmio", "Mirassol"], "placar": [], "pct": 100.0}]}, {"chance": 0.6, "saidas": [{"caem": ["Grêmio", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}]}, {"rotulo": "Grêmio vence por 2 a 4", "celulas": [{"chance": 10.4, "saidas": [{"caem": ["Botafogo", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 4.52, "saidas": [{"caem": ["Botafogo", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 4.8, "saidas": [{"caem": ["Internacional", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 1.32, "saidas": [{"caem": ["Botafogo", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.43, "saidas": [{"caem": ["Grêmio", "Mirassol"], "cartoes": [], "placar": [], "pct": 76.68}, {"caem": ["Mirassol"], "cartoes": [], "placar": ["Grêmio", "Internacional"], "pct": 17.9}, {"caem": ["Internacional", "Mirassol"], "cartoes": [], "placar": [], "pct": 5.33}]}]}, {"rotulo": "Grêmio vence por 5 ou mais", "celulas": [{"chance": 0.32, "saidas": [{"caem": ["Botafogo", "Internacional"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.14, "saidas": [{"caem": ["Internacional", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.15, "saidas": [{"caem": ["Internacional", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.04, "saidas": [{"caem": ["Botafogo", "Mirassol"], "cartoes": [], "placar": [], "pct": 100.0}]}, {"chance": 0.01, "saidas": [{"caem": ["Internacional", "Mirassol"], "cartoes": [], "placar": [], "pct": 87.34}, {"caem": ["Mirassol"], "cartoes": [], "placar": ["Grêmio", "Internacional"], "pct": 8.37}, {"caem": ["Grêmio", "Mirassol"], "cartoes": [], "placar": [], "pct": 3.77}, {"caem": ["Corinthians", "Mirassol"], "cartoes": [], "placar": [], "pct": 0.22}]}]}], "esc_linhas": [[{"clube": "Mirassol", "txt": "vence ou empata"}], [{"clube": "Grêmio", "txt": "vence por 1 gol"}], [{"clube": "Grêmio", "txt": "vence por 2 a 4 gols"}], [{"clube": "Grêmio", "txt": "vence por 5+ gols"}]], "esc_colunas": [[{"clube": "Internacional", "txt": "não vence"}, {"clube": "Botafogo", "txt": "perde"}], [{"clube": "Internacional", "txt": "não vence"}, {"clube": "Botafogo", "txt": "empata"}], [{"clube": "Internacional", "txt": "não vence"}, {"clube": "Botafogo", "txt": "vence"}], [{"clube": "Internacional", "txt": "vence"}, {"clube": "Botafogo", "txt": "não vence"}], [{"clube": "Internacional", "txt": "vence"}, {"clube": "Botafogo", "txt": "vence"}]], "corinthians": {"cai": 0.0055, "talvez": 0.0027, "P": 44, "V": 11, "SG": 0, "SG_inter": -7, "P_inter": 41}, "jogos": {"GM": ["Grêmio", "Mirassol"], "I": ["Cruzeiro", "Internacional"], "B": ["Santos", "Botafogo"]}, "nota_saldo": {"inter": -7, "gremio": -9, "dif": 2}, "cartoes": {"Grêmio": [10, 96], "Mirassol": [10, 95]}}, "tipo": "z4", "titulo": "Todas as combinações", "sub": "Em cada casa, os dois que caem com Remo e Chapecoense e, no canto, a chance da combinação.", "nota": "*Outras saídas: o placar exato muda quem cai. Grêmio e Inter empatados em pontos: saldo hoje Grêmio -9, Inter -7; o Grêmio só passa se vencer por 3 gols a mais que o Inter (com 2 a mais, gols pró)."};
@@ -1020,10 +1033,12 @@ const PERM = {"dados": {"linhas": ["Mirassol vence ou empata", "Grêmio vence po
   const pct = v => v >= 1 ? Math.round(v) + "%" : v >= 0.05 ? v.toLocaleString("pt-BR", {maximumFractionDigits: 1}) + "%" : "<0,1%";
   const D = PERM.dados, tipo = PERM.tipo, nc = D.colunas.length;
   const colTxt = c => Array.isArray(c) ? c : [c];
-  const grupo = (lst, cls) => mk("div", {class: cls}, ...lst.map(x => mk("div", {class: "pm-e"}, esc(x.clube), mk("span", {}, x.txt))));
+  // cor do resultado (Victor, 30/11): vence verde, empata amarelo, perde vermelho; "não vence" e "vence ou empata" em duas cores
+  const corRes = t => /vence ou empata/.test(t) ? "ve" : /não vence/.test(t) ? "nv" : /não perde/.test(t) ? "ve" : /^vence/.test(t) ? "v" : /empata/.test(t) ? "e" : /perde/.test(t) ? "d" : "";
+  const grupo = (lst, cls) => mk("div", {class: cls}, ...lst.map(x => mk("div", {class: "pm-e " + corRes(x.txt)}, mk("span", {class: "pm-circ"}, esc(x.clube)), mk("span", {}, x.txt))));
   const mini = lst => mk("span", {class: "pm-mini"}, ...lst.flatMap((c, k) => [...(k ? [mk("span", {class: "pm-sep"}, "/")] : []), esc(c)]));   // Grêmio/Mirassol, menores
   // uma matriz por "vista": rebaixamento tem uma; Libertadores, duas (G7 e G8), pedido do Victor em 29/11
-  const vistas = tipo === "z4" ? [null] : ["G7", "G8"];
+  const vistas = [null];   // Libertadores voltou a uma matriz só, com G7 e G8 dentro da casa (Victor, 30/11)
   alvo.append(mk("h2", {}, PERM.titulo), mk("p", {class: "h2sub"}, PERM.sub));
   for (const V of vistas) {
     const vista = mk("div", {class: "pm-vista"}); alvo.append(vista);
@@ -1049,8 +1064,10 @@ const PERM = {"dados": {"linhas": ["Mirassol vence ou empata", "Grêmio vence po
           const txt = x => x.caem.map(curto).join(" e ") + (x.cartoes.length ? ` e ${x.cartoes.map(curto).join("/")} nos cartões` : x.placar.length ? ` e ${x.placar.map(curto).join("/")} no saldo` : "");
           if (alt.length) res.append(mk("span", {class: "obs"}, "Outras saídas*: " + alt.map(x => `${txt(x)} (${pct(x.pct)})`).join("; ")));
         } else {
-          const g = c[V][0];
-          res.append(mk("div", {class: "escs grande"}, ...g.vai.map(esc), ...(g.incerto.length ? [mk("span", {class: "mais"}, "+"), mini(g.incerto)] : [])));
+          const g7 = c.G7[0], g8 = c.G8[0];
+          const oito = g8.vai.filter(x => !g7.vai.includes(x));
+          const lado = (lst, g) => mk("span", {class: "pm-gv"}, ...lst.map(esc), mk("b", {class: "pm-g g" + g}, "G" + g));
+          res.append(mk("div", {class: "escs grande lib2"}, lado(g7.vai, 7), ...(oito.length === g8.vai.length - g7.vai.length ? [lado(oito, 8)] : [lado(g8.vai, 8)])));
         }
         row.append(cel);
       });
