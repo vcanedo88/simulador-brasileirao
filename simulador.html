@@ -248,11 +248,11 @@ table.ranking{min-width:0;width:100%}
 @media (max-width:420px){#tabSim .jv{display:none}}   /* com Sula e Pode terminar, J e V saem no celular (29/11) */
 @media (max-width:520px){#tabSim .md{display:none}#tabSim .cl .nm{display:none}#tabSim{font-size:12.5px}}
 #tabSim td.n,#tabSim th.n{text-align:right}
-#tabSim tr.z4 td{background:#FBEDED}
-#tabSim tr.g4 td{background:#ECE2F5}
-#tabSim tr.pre td{background:#F6F1FA}
-#tabSim tr.sula td{background:#E7F4EA}   /* Sul-Americana (30/11) */
-.leg-zonas{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--texto-2)}.leg-zonas i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}   /* pré-Libertadores: roxo mais claro que o da fase de grupos */
+#tabSim tr.z4 td{background:#F8D0D0}
+#tabSim tr.g4 td{background:#D9C3F0}
+#tabSim tr.pre td{background:#DCE8FB}
+#tabSim tr.sula td{background:#CFEFD8}   /* Sul-Americana (30/11) */
+.leg-zonas{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--texto-2)}.leg-zonas i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}   /* pré-Libertadores: roxo mais claro que o da fase de grupos */
 #tabSim th.lib,#tabSim td.lib{border-left:2px solid var(--texto)}
 #tabSim td.n:first-child{font-weight:700;color:var(--texto-2)}
 #tabSim .zero{color:#B5B5B5}
@@ -335,7 +335,7 @@ html.modo-video .abas{display:none}
       <div class="g-cards" id="gCards"></div>
       
       <div class="tabela-wrap"><table class="ranking" id="tabSim"></table></div>
-      <p class="leg-zonas"><span><i style="background:#ECE2F5"></i>Libertadores (grupos)</span><span><i style="background:#F6F1FA"></i>Pré-Libertadores</span><span><i style="background:#E7F4EA"></i>Sul-Americana</span><span><i style="background:#FBEDED"></i>Rebaixamento</span></p>
+      <p class="leg-zonas"><span><i style="background:#D9C3F0"></i>Libertadores (grupos)</span><span><i style="background:#DCE8FB"></i>Pré-Libertadores</span><span><i style="background:#CFEFD8"></i>Sul-Americana</span><span><i style="background:#F8D0D0"></i>Rebaixamento</span></p>
       <p class="nota" id="notaDes" style="margin-top:6px;font-weight:600"></p>
       <p class="nota" style="margin-top:6px">A tabela de hoje mais os jogos que você escolheu (em roxo, os pontos que mudaram); sem placar, o jogo conta nos pontos, não nos gols. Desempate: pontos, vitórias, saldo, gols pró, confronto direto (só entre dois clubes), menos cartões vermelhos, menos cartões amarelos e sorteio. <b>Lib.</b>: chance de Libertadores · <b>Sula</b>: chance de Sul-Americana (os 6 seguintes depois da Libertadores, sem rebaixados) · <b>Cai</b>: chance de cair. <b>Pode terminar</b>: do melhor ao pior lugar ainda possível pela matemática, com os jogos que você fixou (empate em pontos e vitórias conta para os dois lados; com ~, a faixa vista nos cenários simulados, quando a conta exata fica pesada demais para o navegador). Cores de fundo: as vagas se o campeonato terminasse com esta tabela (roxo: fase de grupos; roxo claro: pré-Libertadores; verde: Sul-Americana; vermelho: rebaixamento). Quem já tem vaga por outro caminho, como o Grêmio pela Copa do Brasil, fica com a cor dela se escapar. No celular, J, V, E, D, GP e GC ficam ocultos.</p>
       <p class="calc" id="calc"></p>
@@ -949,7 +949,7 @@ async function imagemSim(fmt) {
   y += st ? 170 : 130;
   // legenda das cores (Victor, 30/11); o tamanho do G saiu da imagem: a própria tabela mostra
   g.textAlign = "left";
-  { const it = [["#ECE2F5", "Libertadores"], ["#F6F1FA", "Pré-Libertadores"], ["#E7F4EA", "Sul-Americana"], ["#FBEDED", "Série B"]];
+  { const it = [["#D9C3F0", "Libertadores"], ["#DCE8FB", "Pré-Libertadores"], ["#CFEFD8", "Sul-Americana"], ["#F8D0D0", "Série B"]];
     const q = st ? 22 : 18, gap = st ? 30 : 24; g.font = F(500, st ? 23 : 20); let x = M;
     for (const [c, l] of it) { g.fillStyle = c; g.fillRect(x, y - q + 2, q, q); g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1; g.strokeRect(x + .5, y - q + 2.5, q - 1, q - 1);
       g.fillStyle = T2; g.fillText(l, x + q + 9, y); x += q + 9 + g.measureText(l).width + gap; } }
@@ -963,7 +963,7 @@ async function imagemSim(fmt) {
   const ZI = zonas(rows);
   rows.forEach((r, i) => {
     const f = FIMc[r.clube], top = y + i * rh;
-    const zc = {g4: "#ECE2F5", pre: "#F6F1FA", sula: "#E7F4EA", z4: "#FBEDED"}[ZI[r.clube]];
+    const zc = {g4: "#D9C3F0", pre: "#DCE8FB", sula: "#CFEFD8", z4: "#F8D0D0"}[ZI[r.clube]];
     if (zc) { g.fillStyle = zc; g.fillRect(M, top, W - 2 * M, rh); }
     g.fillStyle = "#E3E3E3"; g.fillRect(M, top + rh - 1, W - 2 * M, 1);
     if (i === 15) { g.fillStyle = "#C62828"; g.fillRect(M, top + rh - 2, W - 2 * M, 3); }
