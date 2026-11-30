@@ -209,21 +209,21 @@ ul.cond li>span{max-width:100%;flex-wrap:wrap}ul.cond li{flex-wrap:wrap}ul.cond 
 .kpis.k1{grid-template-columns:minmax(0,1fr)!important}.kpi-manchete b{font-size:clamp(34px,5vw,52px)}.kpi-manchete span{display:inline;font-size:16px;font-weight:600}.kpi-manchete span img{width:20px;height:20px;vertical-align:-4px;margin:0 2px}.kpi-exp{font-size:14px;line-height:1.5;color:var(--texto-2);margin:8px 0 0;max-width:820px}
 .merc{display:block;font-size:11px;font-weight:600;color:var(--texto-2);letter-spacing:0;white-space:nowrap;margin-top:1px}
 .duas-b{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 6px;align-items:center}.duas-b .rb{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--texto-2)}
-.barra.bmk .bm{background:#3B3B3B!important;color:#fff!important}.barra.bmk .be{background:#D9D9D9!important;color:#222!important}.barra.bmk .bv{background:#8C8C8C!important;color:#fff!important}
-.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}.sw.mod{background:var(--roxo)}.sw.merc{background:#3B3B3B;margin-left:6px}
+.barra.bmk .bm{background:var(--verde-escuro,#00AB48)!important;color:#fff!important}.barra.bmk .be{background:#CDEFD6!important;color:#0E3B1C!important}.barra.bmk .bv{background:#6CCB86!important;color:#0E3B1C!important}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}.sw.mod{background:var(--roxo)}.sw.merc{background:var(--verde-escuro,#00AB48);margin-left:6px}
 @media (max-width:640px){.duas-b{grid-template-columns:minmax(0,1fr)}.duas-b .rb{display:none}}
 /* condições mais fáceis de pescar (Victor, 30/11): cada alternativa numa caixa, "+" e "OU" maiores, verbo na cor do resultado */
 ul.cond>li:not(.alt){background:var(--fundo-sutil,#F5F3F8);border-radius:8px;padding:7px 10px;gap:6px 6px;margin:0}
 ul.cond>li.alt{display:flex!important;align-items:center;gap:10px;margin:5px 0}
 ul.cond>li.alt::before,ul.cond>li.alt::after{content:"";flex:1;border-top:1px dashed var(--cinza,#CFCFCF)}
 ul.cond .ou{display:inline-block!important;margin:0!important;font-size:13px!important;font-weight:800!important;letter-spacing:.08em;color:var(--roxo)!important}
-ul.cond .e{display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--roxo);color:#fff!important;font-size:16px!important;font-weight:700!important;margin:0 2px!important}
+ul.cond .e{display:inline-block!important;background:none!important;color:var(--texto)!important;font-size:22px!important;font-weight:800!important;line-height:1!important;margin:0 4px!important;width:auto!important;height:auto!important}
 ul.cond .vb{border-radius:4px;padding:2px 7px;font-weight:600;font-size:13.5px}
 ul.cond .vb.v{background:#DDF2D6;color:#1D5E28}ul.cond .vb.e{background:#FBF3BF;color:#6A5800}ul.cond .vb.d{background:#F8D9D6;color:#8E1D16}
 ul.cond .vb.nv{background:linear-gradient(90deg,#FBF3BF 50%,#F8D9D6 50%);color:#5A2A10}ul.cond .vb.ve{background:linear-gradient(90deg,#DDF2D6 50%,#FBF3BF 50%);color:#2F4A10}
 ul.cond .vb.n{background:#ECEAF0;color:var(--texto)}ul.cond .pq{margin-left:auto;font-weight:700;color:var(--texto-2)}
 ul.cond>li>span:not(.e):not(.pq):not(.ou){flex-wrap:nowrap!important;max-width:100%}ul.cond .vb{white-space:normal!important;min-width:0}
-@media (max-width:640px){ul.cond>li:not(.alt){flex-direction:column;align-items:flex-start;gap:4px}ul.cond .pq{margin-left:0;align-self:flex-end}ul.cond .e{width:18px;height:18px;font-size:13px!important;margin:0 0 0 4px!important}}
+@media (max-width:640px){ul.cond>li:not(.alt){flex-direction:column;align-items:flex-start;gap:4px}ul.cond .pq{margin-left:0;align-self:flex-end}ul.cond .e{font-size:18px!important;margin:0 0 0 6px!important}}
 .em-jogo h2{margin-bottom:10px}.ej-tit{margin:0 0 10px;font-size:15px}
 .ej-l{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 16px;padding:12px 0;border-top:1px solid var(--linha);align-items:start}
 .ej-tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#fff;border-radius:4px;padding:3px 8px}
@@ -500,13 +500,13 @@ ul.cond&gt;li:not(.alt){background:var(--fundo-sutil,#F5F3F8);border-radius:8px;
 ul.cond&gt;li.alt{display:flex!important;align-items:center;gap:10px;margin:5px 0}
 ul.cond&gt;li.alt::before,ul.cond&gt;li.alt::after{content:&quot;&quot;;flex:1;border-top:1px dashed var(--cinza,#CFCFCF)}
 ul.cond .ou{display:inline-block!important;margin:0!important;font-size:13px!important;font-weight:800!important;letter-spacing:.08em;color:var(--roxo)!important}
-ul.cond .e{display:inline-flex!important;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--roxo);color:#fff!important;font-size:16px!important;font-weight:700!important;margin:0 2px!important}
+ul.cond .e{display:inline-block!important;background:none!important;color:var(--texto)!important;font-size:22px!important;font-weight:800!important;line-height:1!important;margin:0 4px!important;width:auto!important;height:auto!important}
 ul.cond .vb{border-radius:4px;padding:2px 7px;font-weight:600;font-size:13.5px}
 ul.cond .vb.v{background:#DDF2D6;color:#1D5E28}ul.cond .vb.e{background:#FBF3BF;color:#6A5800}ul.cond .vb.d{background:#F8D9D6;color:#8E1D16}
 ul.cond .vb.nv{background:linear-gradient(90deg,#FBF3BF 50%,#F8D9D6 50%);color:#5A2A10}ul.cond .vb.ve{background:linear-gradient(90deg,#DDF2D6 50%,#FBF3BF 50%);color:#2F4A10}
 ul.cond .vb.n{background:#ECEAF0;color:var(--texto)}ul.cond .pq{margin-left:auto;font-weight:700;color:var(--texto-2)}
 ul.cond&gt;li&gt;span:not(.e):not(.pq):not(.ou){flex-wrap:nowrap!important;max-width:100%}ul.cond .vb{white-space:normal!important;min-width:0}
-@media (max-width:640px){ul.cond&gt;li:not(.alt){flex-direction:column;align-items:flex-start;gap:4px}ul.cond .pq{margin-left:0;align-self:flex-end}ul.cond .e{width:18px;height:18px;font-size:13px!important;margin:0 0 0 4px!important}}
+@media (max-width:640px){ul.cond&gt;li:not(.alt){flex-direction:column;align-items:flex-start;gap:4px}ul.cond .pq{margin-left:0;align-self:flex-end}ul.cond .e{font-size:18px!important;margin:0 0 0 6px!important}}
 &lt;/style&gt;
 &lt;style&gt;html.emb header.topo,html.emb .ult-res,html.emb footer.rodape,html.emb .tabcl-box,html.emb #como,html.emb svg.escanteio{display:none!important}html.emb body{background:transparent}html.emb .pagina{padding:4px 0 8px!important;margin-top:0!important;max-width:none!important}&lt;/style&gt;&lt;script&gt;document.documentElement.classList.add(&quot;emb&quot;)&lt;/script&gt;&lt;/head&gt;
 &lt;body&gt;
@@ -937,7 +937,7 @@ document.getElementById("mRot").textContent = "Tabela de " + DADOS.meta.rotulo;
 const ULT = R >= 38;   // última rodada (29/11): não há rodada seguinte; o que não se decide nos pontos e vitórias vai para o desempate
 if (ULT) {
   document.getElementById("mSubR").textContent = "o que cada clube precisa no último jogo";
-  const sj = document.querySelector("#tabJogos").previousElementSibling; if (sj) sj.textContent = MERC.prob ? `Vitória do mandante, empate e vitória do visitante. Barra de cima (roxa): modelo do canal. Barra de baixo (cinza): mercado de apostas (odds médias, sem a margem das casas, lidas em ${MERC.lida}). À direita, quem depende de cada jogo.` : "Chances do modelo do canal (vitória do mandante, empate, vitória do visitante) e quem depende de cada jogo.";
+  const sj = document.querySelector("#tabJogos").previousElementSibling; if (sj) sj.textContent = MERC.prob ? `Vitória do mandante, empate e vitória do visitante. Barra de cima (roxa): modelo do canal. Barra de baixo (verde): mercado de apostas (odds médias, sem a margem das casas, lidas em ${MERC.lida}). À direita, quem depende de cada jogo.` : "Chances do modelo do canal (vitória do mandante, empate, vitória do visitante) e quem depende de cada jogo.";
   const cm = document.querySelector("#como .h2sub");
   if (cm) cm.innerHTML = 'Para cada clube, todas as combinações de vitória, empate e derrota dos jogos da última rodada que podem mudar a posição dele. <b>Garante</b> e <b>será rebaixado</b> (ou fica fora) querem dizer que, com aqueles resultados, os pontos e as vitórias já decidem. Quando o clube termina empatado em pontos e vitórias com quem disputa a mesma vaga, vai para o <b>desempate</b>: saldo, gols pró, confronto direto (só entre dois), cartões vermelhos, amarelos e sorteio. Todas as contas são conferidas por uma segunda conta, independente. Ao lado de cada título, a chance de isso acontecer (soma exata de todas as combinações, com as chances do modelo do canal em cada jogo); embaixo, as combinações de até três resultados que bastam. Libertadores: "vaga garantida" vale para qualquer tamanho de G (até o <span id="mGmin"></span>º); "fica fora" vale até para o maior G possível (<span id="mG"></span>).';
 }
