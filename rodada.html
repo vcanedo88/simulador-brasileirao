@@ -414,7 +414,7 @@ function cab(b, grande, simb) {
 .ult-res{margin:18px 0 4px}
 .ult-res .ur-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px}
 .ult-res:empty{display:none}
-.ult-res h3{font-size:15px;margin:0 0 2px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--texto)}
+.ult-res h3{font-size:15px;margin:0 0 6px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--texto)}
 .ult-res .ur-sub{font-size:12.5px;color:var(--texto-2);margin:0 0 8px}
 .ult-res .ur-dia{font-size:12px;color:var(--texto-2);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 2px}
 .ult-res .ur-j{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--linha);font-size:14px}
@@ -435,9 +435,7 @@ const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "29/11", "dia": 
   const mk = (t, a, ...f) => { const e = document.createElement(t); for (const k in a || {}) e.setAttribute(k, a[k]); e.append(...f); return e; };
   const esc = c => (typeof ESCUDOS !== "undefined" && ESCUDOS[c]) ? mk("img", {src: ESCUDOS[c], alt: ""}) : "";
   const lado = (c, m) => mk("div", {class: "ur-c " + (m ? "ur-m " : "") + (todos || foco.has(c) ? "foco" : "outro")}, ...(m ? [mk("span", {}, c), esc(c)] : [esc(c), mk("span", {}, c)]));
-  alvo.append(mk("h3", {}, D.titulo || `Resultados da ${D.rodada}ª rodada`),
-    mk("p", {class: "ur-sub"}, (todos ? "Jogos já disputados, do mais recente ao mais antigo."
-      : "Jogos já disputados, do mais recente ao mais antigo. Em negrito, os clubes desta aba.")));
+  alvo.append(mk("h3", {}, D.titulo || `Resultados da ${D.rodada}ª rodada`));
   const lista = mk("div", {class: "ur-lista"});
   for (const j of D.jogos) {
     const linha = mk("div", {class: "ur-j", title: `${j.dia} ${j.data}`}, lado(j.mandante, true), mk("span", {class: "ur-p"}, `${j.gm} x ${j.gv}`), lado(j.visitante, false));
