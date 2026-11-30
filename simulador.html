@@ -744,7 +744,7 @@ function desenhaResultado(R) {
       td(r.P, "P", r, ""), td(r.J, "J", r, "jv"), td(r.V, "V", r, "jv"), td(r.E, "E", r, "md"), td(r.D, "D", r, "md"),
       td(r.GP, "GP", r, "gpgc md"), td(r.GC, "GC", r, "gpgc md"), td(r.SG, "SG", r, "sg"),
       el("td", {class: "lib"}, el("span", {class: "num-c"}, f.lib >= 100 ? okV() : f.lib <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: "forte"}, pc(f.lib)), delta(f.lib, REF[r.clube].lib))),
-      el("td", {class: "sula"}, f.sula <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: "forte-v"}, pc(f.sula))),
+      el("td", {class: "sula"}, f.sula >= 100 ? okV() : f.sula <= 0 ? el("span", {class: "zero"}, "–") : el("span", {class: "forte-v"}, pc(f.sula))),
       el("td", {class: "lc cai"}, f.cai >= 100 && caiuCerto(r, rows) ? el("span", {class: "caiu"}, "caiu") : f.cai <= 0 ? el("span", {class: "zero"}, "–") : el("span", {style: "font-weight:700"}, f.cai >= 100 ? ">99%" : pc(f.cai)), delta(f.cai, REF[r.clube].cai, true) || el("span", {class: "dlt"})),   // vermelho só para quem já caiu (Victor, 29/11)
       el("td", {class: "pt"}, (FX[r.clube].aprox ? "~" : "") + (FX[r.clube].a === FX[r.clube].b ? FX[r.clube].a + "º" : FX[r.clube].a + "º–" + FX[r.clube].b + "º")));
     corpo.append(tr);
@@ -861,9 +861,9 @@ async function imagemSim(fmt) {
   const gs = [6, 7, 8].filter(k => (ULTIMO.tamanho[k] || 0) > 0).map(k => `${k === 6 ? "G6" : "G" + k} ${T1[k]}`).join("   ·   ");
   g.fillText(gs, M, y); y += st ? 46 : 38;
   // tabela
-  const rh = st ? 66 : 47, cols = {pos: M + 10, esc: M + 70, nome: M + (st ? 124 : 112), P: 640, V: 720, SG: 810, Lib: 920, Cai: W - M - 10};
+  const rh = st ? 66 : 47, cols = {pos: M + 10, esc: M + 70, nome: M + (st ? 124 : 112), P: 560, V: 630, SG: 718, Lib: 820, Sula: 920, Cai: W - M - 10};   // coluna Sula na imagem (Victor, 30/11)
   g.font = F(700, st ? 22 : 19); g.fillStyle = T2;
-  const cab = [["#", cols.pos, "left"], ["P", cols.P, "right"], ["V", cols.V, "right"], ["SG", cols.SG, "right"], ["LIB.", cols.Lib, "right"], ["CAI", cols.Cai, "right"]];
+  const cab = [["#", cols.pos, "left"], ["P", cols.P, "right"], ["V", cols.V, "right"], ["SG", cols.SG, "right"], ["LIB.", cols.Lib, "right"], ["SULA", cols.Sula, "right"], ["CAI", cols.Cai, "right"]];
   cab.forEach(([t, x, a]) => { g.textAlign = a; g.fillText(t, x, y); }); g.textAlign = "left";
   y += 14; g.fillStyle = TX; g.fillRect(M, y, W - 2 * M, 3); y += 3;
   rows.forEach((r, i) => {
@@ -879,9 +879,12 @@ async function imagemSim(fmt) {
     g.fillStyle = TX; g.font = F(500, fs); g.fillText(r.clube, cols.nome, cy);
     g.textAlign = "right"; g.font = F(700, fs); g.fillText(String(r.P), cols.P, cy);
     g.font = F(400, fs); g.fillText(String(r.V), cols.V, cy); g.fillText((r.SG > 0 ? "+" : "") + r.SG, cols.SG, cy);
-    // Lib.
-    if (f.lib >= 100) { g.fillStyle = "#1DB954"; g.beginPath(); g.arc(cols.Lib - 14, cy, 14, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3.5; g.beginPath(); g.moveTo(cols.Lib - 21, cy + 1); g.lineTo(cols.Lib - 16, cy + 6); g.lineTo(cols.Lib - 7, cy - 5); g.stroke(); }
+    // Lib. e Sula: confirmado vira o círculo verde
+    const ok = x => { g.fillStyle = "#1DB954"; g.beginPath(); g.arc(x - 14, cy, 14, 0, 7); g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 3.5; g.beginPath(); g.moveTo(x - 21, cy + 1); g.lineTo(x - 16, cy + 6); g.lineTo(x - 7, cy - 5); g.stroke(); };
+    if (f.lib >= 100) ok(cols.Lib);
     else { g.fillStyle = f.lib <= 0 ? "#B5B5B5" : ROXO; g.font = F(700, fs); g.fillText(f.lib <= 0 ? "–" : pc(f.lib), cols.Lib, cy); }
+    if (f.sula >= 100) ok(cols.Sula);
+    else { g.fillStyle = f.sula <= 0 ? "#B5B5B5" : "#2E7D32"; g.font = F(700, fs); g.fillText(f.sula <= 0 ? "–" : pc(f.sula), cols.Sula, cy); }
     // Cai
     const caiu = f.cai >= 100 && caiuCerto(r, rows);
     g.fillStyle = caiu ? "#C62828" : f.cai <= 0 ? "#B5B5B5" : TX; g.font = F(700, fs);   // vermelho só para quem já caiu
