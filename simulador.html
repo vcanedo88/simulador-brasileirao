@@ -147,6 +147,11 @@ table.ranking{min-width:0;width:100%}
 .btn:disabled{opacity:.4;cursor:default;background:var(--fundo)}
 .btn.pri{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .btn.pri:hover{background:#2e0057}
+.baixar{position:relative;display:inline-block}
+.menu-baixar{position:absolute;top:calc(100% + 4px);left:0;z-index:30;display:flex;flex-direction:column;min-width:190px;background:var(--fundo);border:1px solid var(--texto);box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.menu-baixar[hidden]{display:none}
+.menu-baixar button{font:600 13.5px var(--sans);text-align:left;padding:10px 12px;border:0;background:none;color:var(--texto);cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.menu-baixar button+button{border-top:1px solid var(--borda,#ddd)}.menu-baixar button:hover{background:var(--s1)}.menu-baixar small{font-weight:400;color:var(--texto-2)}
 .link-box{display:none;width:100%;font:13px var(--sans);padding:6px 8px;border:1px solid var(--cinza)}
 .link-box.on{display:block}
 .copiado{font-size:13px;color:var(--verde-escuro);font-weight:700}
@@ -288,9 +293,9 @@ html.modo-video .abas{display:none}
     <span class="fonte" id="boxFonte"><span class="cont">Chances:</span><span class="seg" id="segFonte" role="group" aria-label="Fonte das chances"><button type="button" data-f="modelo" aria-pressed="true" title="chances do índice do canal">Modelo</button><button type="button" data-f="mercado" aria-pressed="false" title="odds médias do mercado de apostas, sem a margem das casas">Mercado</button></span></span>
     <button class="btn btnZera" id="btnZera" type="button">Limpar</button>
     <button class="btn btnOcultar" id="btnOcultar" type="button" aria-pressed="false" title="esconde a tabela e as chances enquanto você simula, para não ver o resultado antes da hora">Esconder a tabela</button>
-    <button class="btn" id="btnLink" type="button">Copiar link desta simulação</button>
-    <button class="btn" id="btnStory" type="button" title="imagem 1080 x 1920 com a tabela desta simulação">Imagem para story</button>
-    <button class="btn" id="btnFeed" type="button" title="imagem 1080 x 1350 com a tabela desta simulação">Imagem para feed</button>
+    <button class="btn" id="btnLink" type="button">Copie o link da simulação</button>
+    <span class="baixar"><button class="btn" id="btnBaixar" type="button" aria-expanded="false" aria-controls="menuBaixar" title="imagem com a tabela desta simulação">Baixe a imagem ▾</button>
+      <span class="menu-baixar" id="menuBaixar" hidden><button type="button" id="btnFeed">Para o feed <small>1080 x 1350</small></button><button type="button" id="btnStory">Para o story <small>1080 x 1920</small></button></span></span>
     <span class="copiado" id="copiado" hidden>Link copiado</span>
     <input class="link-box" id="linkBox" readonly aria-label="Link desta simulação">
   </div>
@@ -900,8 +905,14 @@ async function imagemSim(fmt) {
   m.onclick = e => { if (e.target === m) m.remove(); };
   document.body.append(m);
 }
-document.getElementById("btnStory").onclick = () => imagemSim("story");
-document.getElementById("btnFeed").onclick = () => imagemSim("feed");
+/* um botão só (Victor, 30/11): Baixe a imagem, e aí escolhe feed ou story */
+{ const bb = document.getElementById("btnBaixar"), mb = document.getElementById("menuBaixar");
+  const abre = v => { mb.hidden = !v; bb.setAttribute("aria-expanded", String(v)); };
+  bb.onclick = e => { e.stopPropagation(); abre(mb.hidden); };
+  document.addEventListener("click", e => { if (!mb.hidden && !mb.contains(e.target)) abre(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") abre(false); });
+  document.getElementById("btnStory").onclick = () => { abre(false); imagemSim("story"); };
+  document.getElementById("btnFeed").onclick = () => { abre(false); imagemSim("feed"); }; }
 </script>
 <!-- bloco "Últimos resultados" (painel/resultados.py injeta aqui os dados) -->
 <style>
