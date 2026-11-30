@@ -880,7 +880,17 @@ async function imagemSim(fmt) {
   const T1 = fecha100(ULTIMO.tamanho);
   g.font = F(700, st ? 30 : 26); g.fillStyle = TX;
   const gs = [6, 7, 8].filter(k => (ULTIMO.tamanho[k] || 0) > 0).map(k => `${k === 6 ? "G6" : "G" + k} ${T1[k]}`).join("   ·   ");
-  g.fillText(gs, M, y); y += st ? 46 : 38;
+  g.fillText(gs, M, y);
+  // legenda das cores, à direita da linha do G (Victor, 30/11)
+  { const it = [["#ECE2F5", "Libertadores"], ["#F6F1FA", "Pré-Libertadores"], ["#E7F4EA", "Sul-Americana"], ["#FBEDED", "Série B"]];
+    const fl = F(500, st ? 21 : 18), q = st ? 20 : 17, gap = st ? 22 : 18; g.font = fl;
+    const lw = it.reduce((t, [, l]) => t + q + 8 + g.measureText(l).width, 0) + gap * (it.length - 1);
+    g.font = F(700, st ? 30 : 26); const cabe = M + g.measureText(gs).width + 30 + lw <= W - M; g.font = fl;
+    if (!cabe) y += st ? 40 : 32;   // G longo (G6 · G7 · G8): legenda desce uma linha
+    let x = W - M - lw;
+    for (const [c, l] of it) { g.fillStyle = c; g.fillRect(x, y - q + 2, q, q); g.strokeStyle = "rgba(0,0,0,.18)"; g.lineWidth = 1; g.strokeRect(x + .5, y - q + 2.5, q - 1, q - 1);
+      g.fillStyle = T2; g.fillText(l, x + q + 8, y); x += q + 8 + g.measureText(l).width + gap; } }
+  y += st ? 46 : 38;
   // tabela
   const rh = st ? 60 : 42, cols = {pos: M + 10, esc: M + 70, nome: M + (st ? 124 : 112), P: 560, V: 630, SG: 718, Lib: 820, Sula: 920, Cai: W - M - 10};   // coluna Sula na imagem (Victor, 30/11)
   g.font = F(700, st ? 22 : 19); g.fillStyle = T2;
