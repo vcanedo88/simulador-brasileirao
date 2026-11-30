@@ -159,6 +159,7 @@ table.ranking{min-width:0;width:100%}
 .regras p{font-size:13.5px;margin:4px 0 0}
 .regras h3{font-size:14px;margin:0}
 @media (max-width:700px){.ranking .lg{display:none}.ranking{font-size:12.5px}.ranking th{font-size:10px;padding:5px 2px}.ranking td{padding:5px 2px}.res3{min-width:34px}.regras{grid-template-columns:minmax(0,1fr)}}
+th.ctr,td.ctr{text-align:center!important}
 </style>
 <style>
 .abas{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--cinza,#E3E3E3)}
@@ -280,7 +281,7 @@ document.getElementById("mFaixa").textContent = gs.map(g => `com G${g}, do ${g +
     {rot: "Sula", cel: r => r.sula_garantida ? certo("Sul-Americana garantida") : ast(r) ? el("span", {class: "cinza"}, "0%", el("sup", {}, "*")) : r.sula_impossivel || r.sula <= 0 ? el("span", {class: "cinza"}, "–") : celSula(r.sula, pcI(r.sula, inteiros(r).sula)), n: 1},
     {rot: "Sem copa", cel: r => r.nada > 0 ? pcI(r.nada, inteiros(r).nada) : el("span", {class: "cinza"}, "–"), n: 1},
     {rot: "Cai", cel: r => r.cai > 0 ? el("span", {style: r.cai >= 50 ? "font-weight:700" : ""}, pcI(r.cai, inteiros(r).cai)) : el("span", {class: "cinza"}, "–"), n: 1},
-    {rot: "Pode terminar", cel: r => faixaP(r.clube), n: 1},
+    {rot: "Pode terminar", cel: r => faixaP(r.clube), n: 1, so: "ctr"},
   ];
   { const as = L.filter(ast).map(r => r.clube);
     if (as.length) document.getElementById("tabSula").closest("section").querySelector(".nota").append(` · *: ${as.join(" e ")} não ${as.length > 1 ? "foram" : "foi"} à Sul-Americana em nenhuma das 50 mil simulações, mas a matemática ainda permite.`); }
@@ -309,13 +310,13 @@ document.getElementById("mFaixa").textContent = gs.map(g => `com G${g}, do ${g +
 .ult-res .ur-c span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ult-res .ur-m{justify-content:flex-end;text-align:right}
 .ult-res .ur-c img{width:18px;height:18px;object-fit:contain;flex:none}
-.ult-res .ur-c.foco span{font-weight:700}
-.ult-res .ur-c.outro span{color:var(--texto-2)}
+.ult-res .ur-c.foco span{font-weight:400}
+.ult-res .ur-c.outro span{color:var(--texto)}
 .ult-res .ur-p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;padding:1px 8px;border-radius:4px;background:var(--fundo-sutil)}
 .ult-res .ur-at{font-size:11px;color:var(--texto-2);grid-column:1/-1;text-align:center;margin-top:-3px}
 </style>
 <script>
-const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Atlético-MG", "visitante": "Vasco", "gm": 0, "gv": 2, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Mirassol", "visitante": "Athletico-PR", "gm": 3, "gv": 0, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Internacional", "visitante": "Bragantino", "gm": 1, "gv": 0, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Corinthians", "visitante": "Grêmio", "gm": 3, "gv": 1, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Vitória", "visitante": "Santos", "gm": 2, "gv": 3, "atrasado": false}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Coritiba", "visitante": "Flamengo", "gm": 2, "gv": 2, "atrasado": false}, {"rodada": 37, "data": "28/11", "dia": "sáb", "mandante": "Botafogo", "visitante": "Bahia", "gm": 1, "gv": 2, "atrasado": false}, {"rodada": 37, "data": "27/11", "dia": "sex", "mandante": "Fluminense", "visitante": "Cruzeiro", "gm": 0, "gv": 1, "atrasado": false}, {"rodada": 37, "data": "26/11", "dia": "qui", "mandante": "São Paulo", "visitante": "Remo", "gm": 3, "gv": 1, "atrasado": false}, {"rodada": 37, "data": "24/11", "dia": "ter", "mandante": "Chapecoense", "visitante": "Palmeiras", "gm": 3, "gv": 0, "atrasado": false}], "destaque": ["Atlético-MG", "Botafogo", "Bragantino", "Corinthians", "Coritiba", "Internacional", "Mirassol", "Santos", "São Paulo", "Vasco", "Vitória"], "titulo": null};
+const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "24/11", "dia": "ter", "mandante": "Chapecoense", "visitante": "Palmeiras", "gm": 3, "gv": 0, "atrasado": false, "utc": null}, {"rodada": 37, "data": "26/11", "dia": "qui", "mandante": "São Paulo", "visitante": "Remo", "gm": 3, "gv": 1, "atrasado": false, "utc": null}, {"rodada": 37, "data": "27/11", "dia": "sex", "mandante": "Fluminense", "visitante": "Cruzeiro", "gm": 0, "gv": 1, "atrasado": false, "utc": null}, {"rodada": 37, "data": "28/11", "dia": "sáb", "mandante": "Botafogo", "visitante": "Bahia", "gm": 1, "gv": 2, "atrasado": false, "utc": null}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Coritiba", "visitante": "Flamengo", "gm": 2, "gv": 2, "atrasado": false, "utc": "2026-11-29T19:00:00Z"}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Vitória", "visitante": "Santos", "gm": 2, "gv": 3, "atrasado": false, "utc": "2026-11-29T19:00:00Z"}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Corinthians", "visitante": "Grêmio", "gm": 3, "gv": 1, "atrasado": false, "utc": "2026-11-29T21:30:00Z"}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Internacional", "visitante": "Bragantino", "gm": 1, "gv": 0, "atrasado": false, "utc": "2026-11-29T21:30:00Z"}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Mirassol", "visitante": "Athletico-PR", "gm": 3, "gv": 0, "atrasado": false, "utc": "2026-11-29T21:30:00Z"}, {"rodada": 37, "data": "29/11", "dia": "dom", "mandante": "Atlético-MG", "visitante": "Vasco", "gm": 0, "gv": 2, "atrasado": false, "utc": "2026-11-29T22:30:00Z"}], "destaque": ["Atlético-MG", "Botafogo", "Bragantino", "Corinthians", "Coritiba", "Internacional", "Mirassol", "Santos", "São Paulo", "Vasco", "Vitória"], "titulo": null};
 (function () {
   const alvo = document.getElementById("ultRes"); if (!alvo || !ULT_RES.jogos.length) return;
   const D = ULT_RES, foco = new Set(D.destaque), todos = !D.destaque.length;
