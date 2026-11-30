@@ -291,6 +291,7 @@ th.ctr,td.ctr{text-align:center!important}
 .crit{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 12px;font-size:13.5px;max-width:900px}
 .crit-i{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cinza);border-radius:6px;padding:3px 8px}
 .crit-i i{font-style:normal;font-weight:800;color:var(--roxo);font-size:12px}.crit-i.ult{border-color:var(--roxo);background:var(--s1);font-weight:700}
+.met-grid.m4{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:900px){.met-grid.m4{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 .abas{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--cinza,#E3E3E3)}
@@ -360,7 +361,7 @@ html.modo-video .abas{display:none}
   <section class="bloco" id="metodo">
     <h2>Como os números foram feitos</h2>
     <p class="h2sub">Uma conta só, do vídeo ao painel, com dados públicos.</p>
-    <div class="met-grid">
+    <div class="met-grid m4">
       <div class="met">
         <span class="met-n">1</span><h3>O índice</h3>
         <p>Para cada jogo, quatro leituras de cada lado e o mando de campo dão a chance de vitória, empate e derrota. A <b>nota de dificuldade</b>, de 0 a 100, é a parte dos pontos que um time mediano deixaria naquele jogo.</p>
@@ -372,6 +373,10 @@ html.modo-video .abas{display:none}
       <div class="met">
         <span class="met-n">3</span><h3>O xG</h3>
         <p>Gols esperados da Opta, via FotMob, <b>sem pênaltis</b>. Nos 6 últimos jogos, descontados o mando e a força de cada adversário: golear a Chape em casa vale menos.</p>
+      </div>
+      <div class="met">
+        <span class="met-n">4</span><h3>A necessidade de resultado</h3>
+        <p>Desde 30/11, o modelo desconta quem já não tem nada em jogo pela matemática, quando o adversário ainda tem. Na Série A de 2006 a 2025, da 32ª rodada em diante, esse time venceu em casa <b>37%</b> dos jogos, e não os 49% que a força indicava; fora, <b>15%</b>, e não 26%. Nos jogos que faltam: São Paulo (contra o Athletico-PR), Fluminense (contra o Bragantino), Cruzeiro (contra o Internacional), Palmeiras (contra o Coritiba) e Remo (contra o Corinthians).</p>
       </div>
     </div>
 
@@ -389,7 +394,7 @@ html.modo-video .abas{display:none}
 
     <div class="fora">
       <h3>O que fica de fora</h3>
-      <p>Lesões e suspensões. Desde 30/11, o modelo desconta a falta de necessidade de resultado: quem já não tem nada em jogo, contra quem ainda tem, rende menos (Série A 2006-2025, da 32ª rodada em diante: em casa, vence 37% em vez de 49%; fora, 15% em vez de 26%). O xG e os pontos recentes usam só 6 jogos, e o returno, só os jogos a partir do 20º de cada clube. O mercado discorda do índice em alguns jogos. É uma fotografia de <span class="mFoto"></span>: o painel é atualizado depois de cada dia de jogos.</p>
+      <p>Lesões e suspensões. O xG e os pontos recentes usam só 6 jogos, e o returno, só os jogos a partir do 20º de cada clube. O mercado discorda do índice em alguns jogos. É uma fotografia de <span class="mFoto"></span>: o painel é atualizado depois de cada dia de jogos.</p>
     </div>
   </section>
 

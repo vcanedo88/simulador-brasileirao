@@ -268,6 +268,7 @@ html.modo-video .video-nav:hover{opacity:1}
 @media (max-width:480px){.combo{grid-template-columns:minmax(0,1fr) 46px}.combo .tr{display:none}}
 th.ctr,td.ctr{text-align:center!important}
 .merc{display:block;font-size:11px;font-weight:600;color:var(--texto-2);letter-spacing:0;white-space:nowrap;margin-top:1px}
+.met-grid.m4{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:900px){.met-grid.m4{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
 .trilho.dup{display:flex}
@@ -442,7 +443,7 @@ html.modo-video .abas{display:none}
   <section class="bloco" id="metodo">
     <h2>Como os números foram feitos</h2>
     <p class="h2sub">O mesmo modelo do painel do rebaixamento, com as regras de vaga da Libertadores 2027.</p>
-    <div class="met-grid">
+    <div class="met-grid m4">
       <div class="met">
         <span class="met-n">1</span><h3>O índice</h3>
         <p>Cada jogo que falta tem chance de vitória, empate e derrota pelo índice do canal: campanha em casa e fora no returno, aproveitamento no ano e xG dos 6 últimos jogos (<b>31% cada</b>), pontos dos 6 últimos (<b>7%</b>) e o mando.</p>
@@ -455,12 +456,16 @@ html.modo-video .abas{display:none}
         <span class="met-n">3</span><h3>As vagas</h3>
         <p>G4 na fase de grupos e o 5º na pré. Campeões da Libertadores, da Sul-Americana e da Copa do Brasil vão aos grupos; o vice da Copa, à pré. Vaga de quem já está classificado ou caiu passa para a tabela. Rebaixado não joga a Libertadores.</p>
       </div>
+      <div class="met">
+        <span class="met-n">4</span><h3>A necessidade de resultado</h3>
+        <p>Desde 30/11, o modelo desconta quem já não tem nada em jogo pela matemática, quando o adversário ainda tem. Na Série A de 2006 a 2025, da 32ª rodada em diante, esse time venceu em casa <b>37%</b> dos jogos, e não os 49% que a força indicava; fora, <b>15%</b>, e não 26%. Nos jogos que faltam: São Paulo (contra o Athletico-PR), Fluminense (contra o Bragantino), Cruzeiro (contra o Internacional), Palmeiras (contra o Coritiba) e Remo (contra o Corinthians).</p>
+      </div>
     </div>
     <h3 class="met-h3">Um jogo, passo a passo</h3>
     <div class="exemplo" id="exemplo"></div>
     <div class="fora">
       <h3>O que fica de fora</h3>
-      <p>Lesões e suspensões. Desde 30/11, o modelo desconta a falta de necessidade de resultado: quem já não tem nada em jogo, contra quem ainda tem, rende menos (Série A 2006-2025, da 32ª rodada em diante: em casa, vence 37% em vez de 49%; fora, 15% em vez de 26%). <span id="mPrem"></span> É uma fotografia de <span class="mFoto"></span>: o painel é atualizado depois de cada dia de jogos.</p>
+      <p>Lesões e suspensões. <span id="mPrem"></span> É uma fotografia de <span class="mFoto"></span>: o painel é atualizado depois de cada dia de jogos.</p>
     </div>
   </section>
 
@@ -1002,7 +1007,7 @@ const ULT_RES = {"rodada": 37, "jogos": [{"rodada": 37, "data": "24/11", "dia": 
 .prox .px-pp{display:flex;flex-direction:column;gap:2px}.prox .px-p.merc i{background:var(--fundo-sutil);color:var(--texto)}.prox .px-p.merc i.fav{background:var(--verde-escuro,#00AB48);color:#fff}
 </style>
 <script>
-const PROX = {"rodada": 38, "jogos": [{"mandante": "Athletico-PR", "visitante": "São Paulo", "pm": 69.86, "pe": 18.13, "pv": 12.01, "quando": "2026-12-03T00:30", "merc": [57.08908406524467, 24.466750313676286, 18.444165621079044]}, {"mandante": "Bahia", "visitante": "Atlético-MG", "pm": 50.38, "pe": 24.88, "pv": 24.74, "quando": "2026-12-03T00:30", "merc": [48.62367171602985, 25.75740447659959, 25.61892380737056]}, {"mandante": "Bragantino", "visitante": "Fluminense", "pm": 57.86, "pe": 20.06, "pv": 22.08, "quando": "2026-12-03T00:30", "merc": [44.24948279825301, 27.055398053788984, 28.695119147958014]}, {"mandante": "Grêmio", "visitante": "Mirassol", "pm": 52.3, "pe": 26.24, "pv": 21.46, "quando": "2026-12-03T00:30", "merc": [47.9210203934568, 27.109605822584133, 24.969373783959067]}, {"mandante": "Santos", "visitante": "Botafogo", "pm": 52.72, "pe": 22.94, "pv": 24.34, "quando": "2026-12-03T00:30", "merc": [48.59439185568852, 24.93659582068226, 26.469012323629215]}, {"mandante": "Vasco", "visitante": "Vitória", "pm": 58.65, "pe": 26.49, "pv": 14.86, "quando": "2026-12-03T00:30", "merc": [64.46636537458716, 20.741352337910655, 14.79228228750217]}], "ast": [], "merc_lida": "30/11 às 00h58"};
+const PROX = {"rodada": 38, "jogos": [{"mandante": "Athletico-PR", "visitante": "São Paulo", "pm": 69.85, "pe": 18.13, "pv": 12.01, "quando": "2026-12-03T00:30", "merc": [57.08908406524467, 24.466750313676286, 18.444165621079044]}, {"mandante": "Bahia", "visitante": "Atlético-MG", "pm": 50.38, "pe": 24.88, "pv": 24.74, "quando": "2026-12-03T00:30", "merc": [48.62367171602985, 25.75740447659959, 25.61892380737056]}, {"mandante": "Bragantino", "visitante": "Fluminense", "pm": 57.86, "pe": 20.06, "pv": 22.08, "quando": "2026-12-03T00:30", "merc": [44.24948279825301, 27.055398053788984, 28.695119147958014]}, {"mandante": "Grêmio", "visitante": "Mirassol", "pm": 52.3, "pe": 26.24, "pv": 21.46, "quando": "2026-12-03T00:30", "merc": [47.9210203934568, 27.109605822584133, 24.969373783959067]}, {"mandante": "Santos", "visitante": "Botafogo", "pm": 52.72, "pe": 22.94, "pv": 24.34, "quando": "2026-12-03T00:30", "merc": [48.59439185568852, 24.93659582068226, 26.469012323629215]}, {"mandante": "Vasco", "visitante": "Vitória", "pm": 58.65, "pe": 26.49, "pv": 14.86, "quando": "2026-12-03T00:30", "merc": [64.46636537458716, 20.741352337910655, 14.79228228750217]}], "ast": [], "merc_lida": "30/11 às 00h58"};
 (function () {
   const alvo = document.getElementById("proxJogos"); if (!alvo || !PROX.jogos.length) { if (alvo) alvo.remove(); return; }
   const mk = (t, a, ...f) => { const e = document.createElement(t); for (const k in a || {}) e.setAttribute(k, a[k]); e.append(...f); return e; };
