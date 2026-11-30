@@ -275,7 +275,7 @@ html.modo-video .video-nav:hover{opacity:1}
 .kpis{grid-template-columns:repeat(var(--nk,4),minmax(0,1fr))}
 .kpis .kpi b{font-size:clamp(24px,2.7vw,36px)}
 h2 img.esc-tit{height:1.15em;width:1.15em;object-fit:contain;vertical-align:-0.2em;margin:0 5px 0 2px}
-.kpis .kpi.kpi-ast b.kpi-num{color:var(--texto-2)}.kpis sup.ast{font-size:.55em;margin-left:1px;align-self:flex-start}.kpi-nota{margin:6px 0 0;font-size:12.5px;color:var(--texto-2)}
+.kpis .kpi.kpi-ast b.kpi-num{color:var(--texto-2)}sup.ast{font-size:.7em;margin-left:1px;font-weight:700}.kpis sup.ast{font-size:.55em;align-self:flex-start}.com-ast{display:inline-flex;align-items:flex-start}.com-ast sup.ast{font-size:15px;line-height:1;margin-left:2px;color:var(--texto)}.kpi-nota{margin:6px 0 0;font-size:12.5px;color:var(--texto-2)}
 @media (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.evo .velho{display:none}}   /* celular: só as 3 últimas colunas da evolução (com a rodada parcial, 5 colunas estouravam 360px) */
@@ -305,7 +305,7 @@ html.modo-video .abas{display:none}
   <div class="kpis" id="kpis"></div>
   <section class="ult-res" id="ultRes" aria-label="Últimos resultados"></section>
 
-  <section class="bloco" style="margin-top:6px">
+  <section class="bloco" style="margin-top:30px">
     <h2 id="titTab">A tabela de quem ainda pode cair matematicamente</h2>
     <p class="h2sub">Clubes que a matemática ainda permite rebaixar. <span id="mTabela"></span></p>
     <div class="tabela-wrap"><table class="ranking" id="tabAmeaca"></table></div>
@@ -513,7 +513,7 @@ if (SO_MAT.length) document.getElementById("kpis").after(el("p", {class: "nota k
   document.getElementById("mTabela").textContent = TB.length + " clubes, do " + TB[0].pos + "º ao 20º." + (SO_MAT.length ? " * Não caiu em nenhuma das 50 mil simulações." : "");
   tabela("tabAmeaca", TB, [
     {rot: "#", val: r => r.pos, n: true, cls: () => "pos"},
-    {rot: "", val: r => r.clube, cel: r => clube(r.clube)},
+    {rot: "", val: r => r.clube, cel: r => SO_MAT.includes(r.clube) ? el("span", {class: "com-ast"}, clube(r.clube), el("sup", {class: "ast"}, "*")) : clube(r.clube)},
     {rot: "P", val: r => r.P, n: true, cls: () => "p"},
     {rot: "J", val: r => r.J, n: true},
     {rot: "V", val: r => r.V, n: true},
@@ -554,7 +554,7 @@ function evolucao(id, linhas, valor, rotLinha, tip) {
 const porChance = [...CLUBES].sort((a, b) => a.chance_cair - b.chance_cair || a.posicao - b.posicao);   // menos chance em cima, como a tabela
 document.getElementById("chance").replaceChildren(...porChance.map(r => el("div", {class: "barra l" + (FOCO.includes(r.clube) ? " top" : "")},
   escudo(r.clube, "esc"), el("span", {}, NOME(r.clube)), el("div", {class: "trilho"}, el("i", {style: `width:${Math.max(0.6, r.chance_cair)}%`})),
-  el("b", {}, pc(r.chance_cair)), el("span", {class: "pts"}, `${r.pontos} pts · ${r.posicao}º`))));
+  el("b", {}, pc(r.chance_cair), ...(SO_MAT.includes(r.clube) ? [el("sup", {class: "ast"}, "*")] : [])), el("span", {class: "pts"}, `${r.pontos} pts · ${r.posicao}º`))));
 
 /* quem cai com Remo e Chapecoense */
 document.getElementById("duplasTit").replaceChildren("Quem cai com ", escudo("Remo", "esc-tit"), "Remo e ", escudo("Chapecoense", "esc-tit"), "Chapecoense");
@@ -657,7 +657,7 @@ tabela("tabIndice", comInd, [
   {rot: "xG 6j", val: r => r.xg_6, cel: r => sgn2(r.xg_6), n: true},
   {rot: "Pts 6j", val: r => r.pontos_6, n: true},
   {rot: "Proj.", val: r => r.projecao_indice, cel: r => num1(r.projecao_indice), n: true, cls: r => r.projecao_indice < LINHA ? "roxo" : ""},
-  {rot: "Cai", val: r => r.chance_cair, cel: r => pc(r.chance_cair), n: true},
+  {rot: "Cai", val: r => r.chance_cair, cel: r => SO_MAT.includes(r.clube) ? el("span", {}, "0%", el("sup", {class: "ast"}, "*")) : pc(r.chance_cair), n: true},
 ], {i: -1, dir: 1});
 let clubeSel = "";
 /* seletor de clube com escudo (lista própria: o select nativo não mostra imagem) */
