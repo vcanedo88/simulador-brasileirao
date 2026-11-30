@@ -947,7 +947,11 @@ const PROX = {"rodada": 38, "jogos": [{"mandante": "Cruzeiro", "visitante": "Int
   const ast = c => PROX.ast.includes(c) ? [mk("b", {class: "px-ast"}, "*")] : [];   // asterisco fora do nome: aparece também no celular, só com escudo
   const lado = (c, m) => mk("div", {class: "px-c" + (m ? " px-m" : "")}, ...(m ? [mk("span", {}, c), ...ast(c), esc(c)] : [esc(c), mk("span", {}, c), ...ast(c)]));
   const pct = v => Math.round(v) + "%";
-  alvo.append(mk("h3", {}, `Jogos da ${PROX.rodada}ª rodada`), mk("p", {class: "px-sub"}, (PROX.merc_lida ? "Vitória do mandante, empate e vitória do visitante. Em cima (roxo), o modelo do canal; embaixo (verde), o mercado de apostas (odds médias, sem a margem das casas, lidas em " + PROX.merc_lida + ")." : "Chances do modelo do canal: vitória do mandante, empate, vitória do visitante.") + (PROX.ast.length ? ` *${PROX.ast.join(", ")}: não caiu em nenhuma simulação, mas a matemática ainda permite.` : "")));
+  const dia = PROX.merc_lida ? PROX.merc_lida.split(" ")[0] : null;   // uma linha só (Victor, 30/11)
+  const sub = mk("p", {class: "px-sub"}, "Mandante, empate, visitante: ", mk("b", {style: "color:var(--roxo)"}, "modelo"), " em cima",
+    ...(dia ? [", ", mk("b", {style: "color:var(--verde-escuro,#00AB48)"}, "mercado"), ` embaixo (odds médias de ${dia})`] : []), ".",
+    ...(PROX.ast.length ? [` *${PROX.ast.join(", ")} só cai pela matemática.`] : []));
+  alvo.append(mk("h3", {}, `Jogos da ${PROX.rodada}ª rodada`), sub);
   const lista = mk("div", {class: "px-lista"});
   for (const j of PROX.jogos) {
     const s = j.pm + j.pe + j.pv, v = [j.pm, j.pe, j.pv].map(x => 100 * x / s), mx = Math.max(...v);
