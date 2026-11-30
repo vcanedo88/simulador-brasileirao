@@ -197,6 +197,7 @@ table.ranking{min-width:0;width:100%}
 .jg .cart-lado label{display:inline-flex;align-items:center;gap:5px}
 .jg .cart i.cv,.jg .cart i.ca{display:inline-block;width:12px;height:16px;border-radius:2px}.jg .cart i.cv{background:#D32F2F}.jg .cart i.ca{background:#F9C80E}
 .jg .cart-tot{margin:8px 0 4px;font-size:13px}.jg .cart-tot img{width:16px;height:16px;vertical-align:-3px}
+.jg .cart.sort input{color:var(--roxo)}
 .jg .cart-lz{margin-top:6px;font-size:12px;padding:5px 10px}
 
 .jg.sorteado .seg .peso{display:none}
@@ -499,6 +500,12 @@ const ESC = {}, FIN = {sula: null, lib: null, copa: null};
 /* cartões em Grêmio x Mirassol (Victor, 30/11): os dois podem empatar em tudo e aí decidem os vermelhos e depois os amarelos */
 const JOGOS_CART = ["Grêmio x Mirassol"], CART = {};   // CART[jogo] = [vermelhos do mandante, amarelos do mandante, vermelhos do visitante, amarelos do visitante]; null = pela média
 const temCart = k => CART[k] && CART[k].some(x => x != null);
+const CSORT = new Set();   // jogos com cartões sorteados (no Sortear, pela média da temporada de cada clube, Victor 30/11)
+const poissonJS = l => { const L = Math.exp(-l); let k = 0, p = Math.random(); while (p > L) { k++; p *= Math.random(); } return k; };
+function cartoesSorteados(j) {   // vermelhos e amarelos por jogo = total da temporada ÷ jogos disputados
+  const DE = DADOS.desempate || {}, T = Object.fromEntries(DADOS.tabela.map(r => [r.clube, Math.max(r.J, 1)]));
+  return [j.mandante, j.visitante].flatMap(c => [poissonJS(((DE.vermelhos || {})[c] || 0) / T[c]), poissonJS(((DE.amarelos || {})[c] || 0) / T[c])]);
+}
 function cartTotais() {   // cartões da temporada mais os escolhidos (para a tabela e a nota de desempate)
   const DE = DADOS.desempate || {}, VE = {...(DE.vermelhos || {})}, AM = {...(DE.amarelos || {})};
   for (const [k, c] of Object.entries(CART)) { const [m, v] = k.split(" x ");
@@ -599,19 +606,19 @@ let filtroClube = "";
 function painelCartoes(j) {   // "Cartões neste jogo": vermelhos e amarelos de cada lado; vazio = sorteado pela média do clube
   const k = chaveJ(j), DE = DADOS.desempate || {}, VE = DE.vermelhos || {}, AM = DE.amarelos || {};
   if (!CART[k]) CART[k] = [null, null, null, null];
-  const det = el("details", {class: "cart"}); if (temCart(k)) det.open = true;
+  const det = el("details", {class: "cart" + (CSORT.has(k) ? " sort" : "")}); if (temCart(k)) det.open = true;
   const sm = el("summary", {}, "Cartões neste jogo ", el("span", {class: "cart-sub"}, "decidem se os dois empatarem em tudo"));
   const tot = el("p", {class: "cart-tot"});
   const atual = () => { tot.replaceChildren(...[j.mandante, j.visitante].flatMap((c, n) => { const v = (VE[c] || 0) + (CART[k][2 * n] || 0), a = (AM[c] || 0) + (CART[k][2 * n + 1] || 0);
-      return [...(n ? [" · "] : []), escudo(c), ` ${c}: `, el("b", {}, `${v} vermelhos e ${a} amarelos`)]; }), el("span", {class: "cart-sub"}, temCart(k) ? " (temporada + este jogo)" : " (temporada; vazio = sorteado pela média)")); };
+      return [...(n ? [" · "] : []), escudo(c), ` ${c}: `, el("b", {}, `${v} vermelhos e ${a} amarelos`)]; }), el("span", {class: "cart-sub"}, temCart(k) ? (CSORT.has(k) ? " (temporada + este jogo; cartões sorteados pela média de cada clube)" : " (temporada + este jogo)") : " (temporada; vazio = sorteado pela média)")); };
   const campo = (n, rot, cls) => { const i = el("input", {class: "gol " + cls, type: "number", min: "0", max: "30", inputmode: "numeric", placeholder: "–", "aria-label": rot});
     if (CART[k][n] != null) i.value = CART[k][n];
-    i.oninput = () => { const x = i.value === "" ? null : Math.max(0, Math.min(30, parseInt(i.value, 10))); if (x != null && isNaN(x)) return; CART[k][n] = x; atual(); muda(); };
+    i.oninput = () => { const x = i.value === "" ? null : Math.max(0, Math.min(30, parseInt(i.value, 10))); if (x != null && isNaN(x)) return; CART[k][n] = x; CSORT.delete(k); det.classList.remove("sort"); atual(); muda(); };
     return i; };
   const lado = (c, n) => el("div", {class: "cart-lado"}, escudo(c), el("span", {class: "cart-nome"}, c),
     el("label", {}, el("i", {class: "cv"}), campo(2 * n, "Vermelhos do " + c + " neste jogo", "c-v")), el("label", {}, el("i", {class: "ca"}), campo(2 * n + 1, "Amarelos do " + c + " neste jogo", "c-a")));
   const lz = el("button", {type: "button", class: "btn cart-lz"}, "Limpar cartões");
-  lz.onclick = () => { CART[k] = [null, null, null, null]; det.querySelectorAll("input").forEach(i => i.value = ""); atual(); muda(); };
+  lz.onclick = () => { CART[k] = [null, null, null, null]; CSORT.delete(k); det.classList.remove("sort"); det.querySelectorAll("input").forEach(i => i.value = ""); atual(); muda(); };
   atual();
   det.append(sm, el("div", {class: "cart-corpo"}, lado(j.mandante, 0), lado(j.visitante, 1), tot,
     el("p", {class: "cart-sub"}, "Desempate: pontos, vitórias, saldo, gols pró, confronto direto, menos vermelhos e menos amarelos. Os cartões da comissão técnica não entram (o regulamento não diz)."), lz));
@@ -848,6 +855,7 @@ function placarSorteado(j) {
 const sortear = async () => {
   if (animando) return; animando = true; BTNS.forEach(b => b.disabled = true);
   for (const k of SORT) delete ESC[k]; SORT.clear();
+  for (const k of CSORT) delete CART[k]; CSORT.clear();
   for (const k of FSORT) FIN[k] = null; FSORT.clear();
   for (const k of FINAIS) if (FIN[k] == null) { FIN[k] = Math.random() < DADOS.finais[k].prob; FSORT.add(k); }
   desenhaFinais();
@@ -855,7 +863,8 @@ const sortear = async () => {
   for (const dk of dias) {
     const doDia = DADOS.jogos.filter(j => chaveDia(j) === dk);
     rotSort(`Sorteando ${quando(doDia[0]) ? quando(doDia[0]).toLocaleDateString("pt-BR", {timeZone: TZ, day: "2-digit", month: "2-digit"}) : doDia[0].rodada + "ª"}…`);
-    for (const j of doDia) { const k = chaveJ(j); if (!ESC[k]) { ESC[k] = placarSorteado(j); SORT.add(k); } }
+    for (const j of doDia) { const k = chaveJ(j); if (!ESC[k]) { ESC[k] = placarSorteado(j); SORT.add(k); }
+      if (JOGOS_CART.includes(k) && !temCart(k)) { CART[k] = cartoesSorteados(j); CSORT.add(k); } }
     desenhaJogos(); muda();
     await new Promise(ok => setTimeout(ok, 650));
   }
@@ -882,7 +891,7 @@ function muda() {
   document.getElementById("calc").textContent = "Calculando…";
   clearTimeout(pend); pend = setTimeout(calcula, 60);
 }
-const limpar = () => { if (animando) return; for (const k in ESC) delete ESC[k]; for (const k in CART) delete CART[k]; SORT.clear(); FSORT.clear(); rotSort("Sortear");
+const limpar = () => { if (animando) return; for (const k in ESC) delete ESC[k]; for (const k in CART) delete CART[k]; CSORT.clear(); SORT.clear(); FSORT.clear(); rotSort("Sortear");
   for (const k of FINAIS) { const p = DADOS.finais[k].prob; FIN[k] = p >= 1 ? true : p <= 0 ? false : null; }
   desenhaFinais(); desenhaJogos(); muda(); };
 document.querySelectorAll(".btnZera").forEach(b => b.onclick = limpar);
