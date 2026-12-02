@@ -327,7 +327,7 @@ html.modo-video .abas{display:none}
         <div id="finais"></div>
       </div>
       <h2 id="tJogos" style="margin:0 0 2px">Os jogos que faltam</h2>
-      <p class="h2sub" style="margin:0 0 10px">Todo jogo começa em <b>Modelo</b>: ele fica em aberto e, a cada mudança, o simulador joga a reta final <span class="mN3"></span> vezes com as chances do modelo (ou com as do mercado de apostas, se escolher <b>Mercado</b> no alto). Para fixar um jogo, clique no resultado ou digite o placar, que entra no saldo. Clique em <b>Sortear</b> para simular na ordem do calendário.</p>
+      <p class="h2sub" style="margin:0 0 10px">Todo jogo começa em <b>Modelo</b>: ele fica em aberto e, a cada mudança, o simulador joga a reta final <span class="mN3"></span> vezes com as chances do modelo (ou com as do mercado de apostas, se escolher <b>Mercado</b> no alto). Para fixar um jogo, clique no resultado (o simulador sugere um placar realista) ou digite o placar, que entra no saldo. Clique em <b>Sortear</b> para simular na ordem do calendário.</p>
       <div class="filtro"><span id="rotF">Mostrar jogos de</span><div class="sel-esc" id="selF"></div><button class="btn pri btnSort" id="btnSort2" type="button" title="sorteia um placar para cada jogo que está no Modelo, dia a dia, e o campeão da Sul-Americana e da Libertadores">Sortear</button><button class="btn btnZera" id="btnZera2" type="button">Limpar</button></div>
       <div id="jogos"></div>
     </section>
@@ -641,9 +641,9 @@ function painelCartoes(j) {   // "Cartões neste jogo": vermelhos e amarelos de 
     el("p", {class: "cart-sub"}, "Desempate: pontos, vitórias, saldo, gols pró, confronto direto, menos vermelhos e menos amarelos. Os cartões da comissão técnica não entram (o regulamento não diz)."), lz));
   return det;
 }
+const resDe = e => Array.isArray(e) ? (e[0] > e[1] ? "m" : e[0] === e[1] ? "e" : "v") : e || "";
 function linhaJogo(j) {
   const k = chaveJ(j), e = ESC[k];
-  const res = Array.isArray(e) ? (e[0] > e[1] ? "m" : e[0] === e[1] ? "e" : "v") : e || "";
   const gm = el("input", {class: "gol", type: "number", min: "0", max: "20", inputmode: "numeric", "aria-label": "Gols do " + j.mandante});
   const gv = el("input", {class: "gol", type: "number", min: "0", max: "20", inputmode: "numeric", "aria-label": "Gols do " + j.visitante});
   for (const i of [gm, gv]) i.addEventListener("focus", () => i.select());   // Tab vai de placar em placar; o número já fica selecionado para digitar por cima
@@ -661,7 +661,14 @@ function linhaJogo(j) {
   const botoes = ops.map(([v, kids, cls, peso]) => {
     const b = el("button", {type: "button", class: cls, "aria-pressed": "false", tabindex: "-1", title: v === "" ? `em aberto: em cada cenário, o resultado sai pelas chances do ${FONTE === "mercado" && j.mkt ? "mercado" : "modelo"}` : v === "m" ? "fixar vitória do " + j.mandante : v === "v" ? "fixar vitória do " + j.visitante : "fixar empate"}, ...kids,
       peso != null ? el("span", {class: "peso", style: `width:${(100 * peso / tot).toFixed(1)}%`}) : null);
-    b.onclick = () => { if (v) ESC[k] = v; else delete ESC[k]; SORT.delete(k); gm.value = gv.value = ""; atualizaLinha(); muda(); };
+    b.onclick = () => {   // o resultado já vem com um placar realista (dá para digitar por cima); se o placar atual já dá esse resultado, ele fica
+      if (!v) { delete ESC[k]; gm.value = gv.value = ""; }
+      else {
+        if (!Array.isArray(ESC[k]) || resDe(ESC[k]) !== v) ESC[k] = placarPara(j, v);
+        [gm.value, gv.value] = ESC[k];
+      }
+      SORT.delete(k); atualizaLinha(); muda();
+    };
     seg.append(b); return [v, b];
   });
   const linha = el("div", {class: "jg"},
@@ -670,7 +677,7 @@ function linhaJogo(j) {
       el("span", {class: "placar"}, gm, "x", gv), el("span", {class: "tm v"}, escudo(j.visitante), el("span", {}, j.visitante))), seg);
   if (JOGOS_CART.includes(k)) linha.append(painelCartoes(j));
   function atualizaLinha() {
-    const e2 = ESC[k], r2 = Array.isArray(e2) ? (e2[0] > e2[1] ? "m" : e2[0] === e2[1] ? "e" : "v") : e2 || "";
+    const e2 = ESC[k], r2 = resDe(e2);
     for (const [v, b] of botoes) b.setAttribute("aria-pressed", String(v === r2));
     linha.classList.toggle("escolhido", !!e2 && !SORT.has(k));
     linha.classList.toggle("sorteado", SORT.has(k));
@@ -863,7 +870,10 @@ const INCL_XG = 0.15;
 const deDist = ([ks, ps]) => ks[escolheIdx(ps)];
 function placarSorteado(j) {
   // o resultado (vitória, empate ou derrota) sai do modelo, com as chances dos botões
-  const t = j.pm + j.pe + j.pv, u = Math.random() * t, r = u < j.pm ? "m" : u < j.pm + j.pe ? "e" : "v";
+  const t = j.pm + j.pe + j.pv, u = Math.random() * t;
+  return placarPara(j, u < j.pm ? "m" : u < j.pm + j.pe ? "e" : "v");
+}
+function placarPara(j, r) {   // placar realista para um resultado já definido ("m", "e" ou "v"): usado no Sortear e no clique no resultado
   if (r === "e") { const g = deDist(_DIST.empate); return [g, g]; }
   const w = r === "m" ? 0 : 1, d = j.lam ? j.lam[w] - j.lam[1 - w] : 0;
   let ps = MARGENS.map((p, i) => p * Math.exp(INCL_XG * d * i)); const s = ps.reduce((x, y) => x + y, 0); ps = ps.map(p => p / s);
