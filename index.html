@@ -300,6 +300,23 @@ th.ctr,td.ctr{text-align:center!important}
 .met-grid.m4{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:900px){.met-grid.m4{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
+.fim-bloco{margin:26px 0 8px;padding:18px 20px;border:2px solid var(--roxo,#4B0082);background:#fff}
+.fim-bloco .fim-selo{display:inline-block;font:700 12px/1 var(--sans,Poppins,sans-serif);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--roxo,#4B0082);padding:5px 8px;margin-bottom:8px}
+.fim-bloco h2{margin:0 0 6px}
+.fim-bloco p{margin:6px 0;font-size:15px;line-height:1.5}
+.fim-grupo{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.fim-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;font-weight:600;font-size:14px;border:1px solid rgba(0,0,0,.1)}
+.fim-chip img{width:24px;height:24px;object-fit:contain}.fim-chip small{font-weight:400;color:var(--texto-2,#555)}
+.fim-rot{font:700 13px var(--sans,Poppins,sans-serif);margin:14px 0 0;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-2,#555)}
+.fim-tab{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;font-variant-numeric:tabular-nums}
+.fim-tab th{font-size:11px;text-transform:uppercase;color:var(--texto-2,#555);text-align:right;padding:6px 6px;border-bottom:1px solid #ddd}
+.fim-tab td{padding:6px;text-align:right;border-bottom:1px solid #eee}.fim-tab td.c,.fim-tab th.c{text-align:left}
+.fim-tab td.c{display:flex;align-items:center;gap:8px;font-weight:600}.fim-tab td.c img{width:22px;height:22px;object-fit:contain}
+.fim-tab tr.grupos td{background:#D9C3F0}.fim-tab tr.pre td{background:#DCE8FB}.fim-tab tr.sula td{background:#CFEFD8}.fim-tab tr.cai td{background:#F8D0D0}
+.fim-tab td.p{font-weight:700}.fim-tab .dsp{font-weight:400;font-size:11px;color:var(--texto-2,#555);margin-left:4px}
+.fim-leg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:12.5px;color:var(--texto-2,#555)}.fim-leg i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px;border:1px solid rgba(0,0,0,.08)}
+@media (max-width:640px){.fim-bloco{padding:14px 12px}.fim-tab .ocm{display:none}.fim-tab{font-size:13px}.fim-tab td,.fim-tab th{padding:5px 4px}}
+</style><style>
 .abas{display:flex;gap:4px;margin:0 0 18px;border-bottom:1px solid var(--cinza,#E3E3E3)}
 .abas a{font:700 14px var(--sans,Poppins,sans-serif);color:var(--texto-2,#6B6B6B);text-decoration:none;padding:8px 14px;border-bottom:3px solid transparent;margin-bottom:-1px}
 .abas a:hover{color:var(--roxo,#400078)}
@@ -310,7 +327,7 @@ html.modo-video .abas{display:none}
 </head>
 <body>
 <div class="pagina">
-  <nav class="abas" aria-label="Painéis"><a href="./" aria-current="page">Rebaixamento</a><a href="libertadores.html">Libertadores</a><a href="sulamericana.html">Sul-Americana</a><a href="rodada.html">38ª rodada</a><a href="simulador.html">Simulador</a></nav>
+  <nav class="abas" aria-label="Painéis"><a href="./" aria-current="page">Rebaixamento</a><a href="libertadores.html">Libertadores</a><a href="sulamericana.html">Sul-Americana</a><a href="rodada.html">Classificação final</a><a href="simulador.html">Simulador</a></nav>
   <svg class="escanteio" viewBox="0 0 140 140" aria-hidden="true"><path class="lados" d="M2 140V2H140"/><path class="arco" d="M2 42A40 40 0 0 0 42 2"/></svg>
   <header class="topo">
     <div id="logoCamp"></div>
@@ -597,7 +614,13 @@ function evolucao(id, linhas, valor, rotLinha, tip) {
 }
 
 { const TBE = DADOS.tabela.filter(r => r.rebaixado || (r.pode_cair && r.cai > 0)).sort((a, b) => (a.cai ?? 100) - (b.cai ?? 100));   // menor chance de cair no alto, como no resto do painel (pedido do Victor, 23/11)
-  evolucao("tabEvo", TBE.filter(r => !r.rebaixado), (e, c) => e.cai[c], r => clube(r.clube)); }
+  let linhasEvo = TBE.filter(r => !r.rebaixado); const EV = DADOS.evolucao || [];
+  if (!linhasEvo.length && EV.length) {   // fim do campeonato (03/12): quem teve risco em alguma coluna, menos quem já tinha caído antes da primeira
+    const v = (e, c) => (e.cai || {})[c];
+    linhasEvo = DADOS.tabela.filter(r => EV.some(e => (v(e, r.clube) || 0) >= 1) && (v(EV[0], r.clube) ?? 0) < 99.5)
+      .sort((a, b) => (v(EV[EV.length - 1], a.clube) || 0) - (v(EV[EV.length - 1], b.clube) || 0) || Math.max(...EV.map(e => v(e, a.clube) || 0)) - Math.max(...EV.map(e => v(e, b.clube) || 0)));
+  }
+  evolucao("tabEvo", linhasEvo, (e, c) => e.cai[c], r => clube(r.clube)); }
 
 /* chance */
 const porChance = [...CLUBES].sort((a, b) => a.chance_cair - b.chance_cair || a.posicao - b.posicao);   // menos chance em cima, como a tabela
@@ -932,7 +955,7 @@ let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(tud
 .ult-res .ur-at{font-size:11px;color:var(--texto-2);grid-column:1/-1;text-align:center;margin-top:-3px}
 </style>
 <script>
-const ULT_RES = {"rodada": 38, "jogos": [{"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Athletico-PR", "visitante": "São Paulo", "gm": 1, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Bahia", "visitante": "Atlético-MG", "gm": 2, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Cruzeiro", "visitante": "Internacional", "gm": 3, "gv": 2, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Flamengo", "visitante": "Chapecoense", "gm": 0, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Grêmio", "visitante": "Mirassol", "gm": 1, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Palmeiras", "visitante": "Coritiba", "gm": 1, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Bragantino", "visitante": "Fluminense", "gm": 2, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Remo", "visitante": "Corinthians", "gm": 0, "gv": 3, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Santos", "visitante": "Botafogo", "gm": 4, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Vasco", "visitante": "Vitória", "gm": 3, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}], "destaque": ["Botafogo", "Grêmio", "Internacional", "Mirassol"], "titulo": null};
+const ULT_RES = {"rodada": 38, "jogos": [{"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Athletico-PR", "visitante": "São Paulo", "gm": 1, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Bahia", "visitante": "Atlético-MG", "gm": 2, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Cruzeiro", "visitante": "Internacional", "gm": 3, "gv": 2, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Flamengo", "visitante": "Chapecoense", "gm": 0, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Grêmio", "visitante": "Mirassol", "gm": 1, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Palmeiras", "visitante": "Coritiba", "gm": 1, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Bragantino", "visitante": "Fluminense", "gm": 2, "gv": 1, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Remo", "visitante": "Corinthians", "gm": 0, "gv": 3, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Santos", "visitante": "Botafogo", "gm": 4, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}, {"rodada": 38, "data": "02/12", "dia": "qua", "mandante": "Vasco", "visitante": "Vitória", "gm": 3, "gv": 0, "atrasado": false, "utc": "2026-12-03T00:30:00Z"}], "destaque": [], "titulo": null};
 (function () {
   const alvo = document.getElementById("ultRes"); if (!alvo || !ULT_RES.jogos.length) return;
   const D = ULT_RES, foco = new Set(D.destaque), todos = !D.destaque.length;
@@ -1128,5 +1151,72 @@ const PERM = {"dados": null, "tipo": "z4", "titulo": "Todas as combinações", "
 })();
 </script>
 
-</body>
+<script>
+(function () {
+  const F = {"tabela": [{"pos": 1, "clube": "Flamengo", "P": 82, "J": 38, "V": 24, "E": 10, "D": 4, "GP": 76, "GC": 33, "SG": 43, "dest": "grupos", "desempate": "", "ve": 7, "am": 74}, {"pos": 2, "clube": "Palmeiras", "P": 75, "J": 38, "V": 21, "E": 12, "D": 5, "GP": 65, "GC": 30, "SG": 35, "dest": "grupos", "desempate": "", "ve": 7, "am": 82}, {"pos": 3, "clube": "Cruzeiro", "P": 72, "J": 38, "V": 22, "E": 6, "D": 10, "GP": 63, "GC": 52, "SG": 11, "dest": "grupos", "desempate": "", "ve": 5, "am": 94}, {"pos": 4, "clube": "Fluminense", "P": 63, "J": 38, "V": 18, "E": 9, "D": 11, "GP": 58, "GC": 45, "SG": 13, "dest": "grupos", "desempate": "", "ve": 5, "am": 99}, {"pos": 5, "clube": "Bahia", "P": 60, "J": 38, "V": 16, "E": 12, "D": 10, "GP": 54, "GC": 48, "SG": 6, "dest": "grupos", "desempate": "", "ve": 5, "am": 91}, {"pos": 6, "clube": "Athletico-PR", "P": 58, "J": 38, "V": 16, "E": 10, "D": 12, "GP": 57, "GC": 51, "SG": 6, "dest": "pre", "desempate": "", "ve": 4, "am": 87}, {"pos": 7, "clube": "Santos", "P": 56, "J": 38, "V": 15, "E": 11, "D": 12, "GP": 58, "GC": 53, "SG": 5, "dest": "pre", "desempate": "", "ve": 10, "am": 109}, {"pos": 8, "clube": "Bragantino", "P": 53, "J": 38, "V": 15, "E": 8, "D": 15, "GP": 48, "GC": 43, "SG": 5, "dest": "sula", "desempate": "saldo", "ve": 6, "am": 100}, {"pos": 9, "clube": "Vasco", "P": 53, "J": 38, "V": 15, "E": 8, "D": 15, "GP": 52, "GC": 52, "SG": 0, "dest": "sula", "desempate": "", "ve": 4, "am": 74}, {"pos": 10, "clube": "Atlético-MG", "P": 52, "J": 38, "V": 14, "E": 10, "D": 14, "GP": 46, "GC": 45, "SG": 1, "dest": "sula", "desempate": "", "ve": 6, "am": 67}, {"pos": 11, "clube": "São Paulo", "P": 49, "J": 38, "V": 13, "E": 10, "D": 15, "GP": 44, "GC": 43, "SG": 1, "dest": "sula", "desempate": "", "ve": 6, "am": 88}, {"pos": 12, "clube": "Corinthians", "P": 47, "J": 38, "V": 12, "E": 11, "D": 15, "GP": 47, "GC": 44, "SG": 3, "dest": "sula", "desempate": "saldo", "ve": 9, "am": 102}, {"pos": 13, "clube": "Coritiba", "P": 47, "J": 38, "V": 12, "E": 11, "D": 15, "GP": 44, "GC": 55, "SG": -11, "dest": "sula", "desempate": "", "ve": 11, "am": 77}, {"pos": 14, "clube": "Vitória", "P": 44, "J": 38, "V": 12, "E": 8, "D": 18, "GP": 44, "GC": 60, "SG": -16, "dest": "", "desempate": "vitórias", "ve": 4, "am": 90}, {"pos": 15, "clube": "Mirassol", "P": 44, "J": 38, "V": 11, "E": 11, "D": 16, "GP": 42, "GC": 50, "SG": -8, "dest": "", "desempate": "cartões amarelos", "ve": 10, "am": 96}, {"pos": 16, "clube": "Grêmio", "P": 44, "J": 38, "V": 11, "E": 11, "D": 16, "GP": 42, "GC": 50, "SG": -8, "dest": "grupos", "desempate": "", "ve": 10, "am": 97}, {"pos": 17, "clube": "Botafogo", "P": 43, "J": 38, "V": 11, "E": 10, "D": 17, "GP": 48, "GC": 64, "SG": -16, "dest": "cai", "desempate": "", "ve": 7, "am": 98}, {"pos": 18, "clube": "Internacional", "P": 41, "J": 38, "V": 10, "E": 11, "D": 17, "GP": 44, "GC": 52, "SG": -8, "dest": "cai", "desempate": "", "ve": 10, "am": 107}, {"pos": 19, "clube": "Remo", "P": 32, "J": 38, "V": 7, "E": 11, "D": 20, "GP": 42, "GC": 67, "SG": -25, "dest": "cai", "desempate": "", "ve": 7, "am": 83}, {"pos": 20, "clube": "Chapecoense", "P": 25, "J": 38, "V": 5, "E": 10, "D": 23, "GP": 37, "GC": 74, "SG": -37, "dest": "cai", "desempate": "", "ve": 4, "am": 88}], "g": 7, "grp": 5, "rodada": 38, "data": "02/12", "grandes_caidos": ["Botafogo", "Internacional"], "copa": "A final da Copa do Brasil (Palmeiras x Grêmio, 06/12) não muda mais nada: o Palmeiras já tem vaga, e o Grêmio vai à fase de grupos como campeão ou como vice."}, ABA = "reb", ESC = typeof ESCUDOS !== "undefined" ? ESCUDOS : {}, NOME = typeof ESC_NOME === "function" ? ESC_NOME : (c => c);
+  const H = (t, a = {}, ...k) => { const e = document.createElement(t); for (const [x, v] of Object.entries(a)) { if (x === "class") e.className = v; else e.setAttribute(x, v); } for (const y of k) if (y != null) e.append(y.nodeType ? y : String(y)); return e; };
+  const img = c => { const s = ESC[NOME(c)] || ESC[c]; return s ? H("img", {src: s, alt: ""}) : null; };
+  const T = F.tabela, por = d => T.filter(r => r.dest === d);
+  const chip = (r, extra) => H("span", {class: "fim-chip"}, img(r.clube), r.clube, extra ? H("small", {}, extra) : null);
+  const COR = {grupos: "#D9C3F0", pre: "#DCE8FB", sula: "#CFEFD8", cai: "#F8D0D0"};
+  const grupo = (rot, lista, extra) => lista.length ? [H("p", {class: "fim-rot"}, rot), H("div", {class: "fim-grupo"}, ...lista.map(r => { const c = chip(r, extra ? extra(r) : null); c.style.background = COR[r.dest] || "#fff"; return c; }))] : [];
+  const tabela = (de, ate) => {
+    const tb = H("tbody");
+    for (const r of T.filter(r => r.pos >= de && r.pos <= ate)) {
+      const c = H("td", {class: "c"}, img(r.clube), r.clube); if (r.desempate) c.append(H("span", {class: "dsp"}, "(" + r.desempate + ")"));
+      tb.append(H("tr", {class: r.dest}, H("td", {}, r.pos + "º"), c, H("td", {class: "p"}, r.P), H("td", {class: "ocm"}, r.J), H("td", {}, r.V), H("td", {class: "ocm"}, r.E), H("td", {class: "ocm"}, r.D),
+        H("td", {class: "ocm"}, r.GP), H("td", {class: "ocm"}, r.GC), H("td", {}, (r.SG > 0 ? "+" : r.SG < 0 ? "−" : "") + Math.abs(r.SG))));
+    }
+    const th = H("tr", {}, ...["#", "Clube", "P", "J", "V", "E", "D", "GP", "GC", "SG"].map((x, i) => H("th", {class: (i === 1 ? "c" : "") + ([3, 5, 6, 7, 8].includes(i) ? " ocm" : "")}, x)));
+    return H("table", {class: "fim-tab"}, H("thead", {}, th), tb);
+  };
+  const leg = () => H("p", {class: "fim-leg"}, ...[["grupos", "Libertadores (grupos)"], ["pre", "Pré-Libertadores"], ["sula", "Sul-Americana"], ["cai", "Série B"]].map(([k, t]) => H("span", {}, H("i", {style: "background:" + COR[k]}), t)));
+  const box = H("section", {class: "fim-bloco", id: "fim"}, H("span", {class: "fim-selo"}, "Fim do campeonato · " + F.rodada + "ª rodada em " + F.data), H("h2", {}, "Botafogo e Internacional caíram"));
+  const p = t => box.append(H("p", {}, t));
+  const reb = por("cai");
+  const fraseReb = () => {
+    const ult = T.find(r => r.pos === 16), est = T.filter(r => r.P === ult.P && r.dest !== "cai");
+    let t = `Caíram ${reb.filter(r => r.pos <= 18).map(r => r.clube + " (" + r.P + " pontos)").join(" e ")}, que se juntam a ${reb.filter(r => r.pos > 18).map(r => r.clube).join(" e ")}.`;
+    if (F.grandes_caidos.length >= 2) t += ` Dois grandes na Série B de 2027: ${F.grandes_caidos.join(" e ")}.`;
+    if (est.length > 1) t += ` ${est.map(r => r.clube).join(", ").replace(/, ([^,]*)$/, " e $1")} escaparam com ${ult.P} pontos.`;
+    return t;
+  };
+  if (ABA === "reb") {
+    p(fraseReb());
+    const m = T.find(r => r.clube === "Mirassol"), g = T.find(r => r.clube === "Grêmio");
+    if (m && g && m.P === g.P && m.V === g.V && m.SG === g.SG && m.GP === g.GP)
+      p(`O Grêmio venceu o Mirassol por 1 a 0 e os dois empataram em tudo: pontos, vitórias, saldo, gols pró e confronto direto. Decidiram os cartões: ${m.ve} vermelhos para cada um e ${m.am} amarelos do Mirassol contra ${g.am} do Grêmio. Como os dois escaparam, o desempate só mexeu na ordem, não na queda.`);
+    box.append(...grupo("Rebaixados para a Série B de 2027", reb, r => r.P + " pts"), tabela(13, 20), leg());
+  } else if (ABA === "lib") {
+    p(`Foi G${F.g}: a fase de grupos direto foi até o ${F.grp}º, e o ${F.grp + 1}º e o ${F.g}º vão à pré-Libertadores. O Palmeiras, campeão da Libertadores, e o Grêmio, finalista da Copa do Brasil, entram por fora.`);
+    p(F.copa);
+    box.append(...grupo("Fase de grupos", por("grupos"), r => r.clube === "Grêmio" ? "Copa do Brasil" : r.clube === "Palmeiras" ? "campeão da Libertadores" : r.pos + "º"), ...grupo("Pré-Libertadores", por("pre"), r => r.pos + "º"), tabela(1, 12), leg());
+  } else if (ABA === "sula") {
+    p(`Os seis clubes logo depois do G${F.g}, sem contar quem caiu, vão à Sul-Americana de 2027.`);
+    box.append(...grupo("Sul-Americana", por("sula"), r => r.pos + "º"), tabela(6, 16), leg());
+  } else {
+    p(`${fraseReb()} Na Libertadores, foi G${F.g}.`);
+    if (ABA === "sim" || ABA === "cen") p(ABA === "sim" ? "Não há mais jogos para simular: o Simulador volta na próxima temporada. Abaixo, a tabela final com o destino de cada clube." : "Não há mais combinações: todas as vagas e quedas estão decididas. Abaixo, a tabela final com o destino de cada clube.");
+    box.append(...grupo("Fase de grupos da Libertadores", por("grupos")), ...grupo("Pré-Libertadores", por("pre")), ...grupo("Sul-Americana", por("sula")), ...grupo("Série B", reb), tabela(1, 20), leg());
+  }
+  const hd = document.querySelector("header.topo"), ur = hd && hd.nextElementSibling && hd.nextElementSibling.classList.contains("ult-res") ? hd.nextElementSibling : null;
+  (ur || hd).after(box);
+  // fora o que é simulação de jogos que não existem mais
+  const E = {"ids": ["blocoDuplas", "blocoSorteio", "kpis", "kpiNota"], "h2": ["A tabela de quem ainda pode cair", "Índice da reta final", "Quantos pontos", "Por que o Corinthians"], "classes": ["kpis", "kpi-nota", "dois-g", "prox"]};
+  for (const id of E.ids) { const x = document.getElementById(id); if (x) x.style.display = "none"; }
+  for (const c of E.classes) document.querySelectorAll("." + c).forEach(x => { if (!box.contains(x)) x.style.display = "none"; });
+  document.querySelectorAll("section").forEach(s => { if (s === box) return; const h = s.querySelector("h2"); if (h && E.h2.some(t => h.textContent.trim().startsWith(t))) s.style.display = "none"; });
+  // textos que falam de jogos por vir
+  const TROCA = [[/Os 0 jogos que faltam, sorteados/g, "Os jogos que faltavam, sorteados"], [/o painel é atualizado depois de cada dia de jogos/g, "foi a última atualização da temporada"],
+    [/\* rodada em andamento\./g, ""], [/a da rodada em andamento muda a cada dia de jogos\./g, "a última é o resultado final (0% ou 100%)."]];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = tw.nextNode());) { let t = n.nodeValue, t0 = t; for (const [a, b] of TROCA) t = t.replace(a, b); if (t !== t0) n.nodeValue = t; }
+  document.querySelectorAll(".mFaltam").forEach(x => { const pp = x.parentNode; if (pp && /jogos que faltam/.test(pp.textContent)) { x.remove(); pp.innerHTML = pp.innerHTML.replace("Os  jogos que faltam", "Os jogos que faltavam"); } });
+  document.querySelectorAll("h3.met-h3").forEach(h => { if (/Um jogo, passo a passo/.test(h.textContent)) { h.style.display = "none"; const ex = document.getElementById("exemplo"); if (ex) ex.style.display = "none"; } });
+  const ps = document.querySelector("header.topo p.sub"); if (ps) ps.textContent = "Fim do campeonato · " + F.rodada + "ª rodada em " + F.data + " · última atualização da temporada";
+  const H1 = null; if (H1) { const h1 = document.querySelector("header.topo h1"); if (h1) h1.innerHTML = H1; }
+  // evolução do rebaixamento: quem caiu aparece como "caiu" na última coluna, e não 99,9%
+  document.querySelectorAll("#tabEvo tbody tr").forEach(tr => { const c = tr.querySelectorAll("td.ev"), u = c[c.length - 1]; const s = u && u.querySelector(".evc"); if (s && /99,9/.test(s.textContent)) s.textContent = "caiu"; });
+})();
+</script></body>
 </html>
